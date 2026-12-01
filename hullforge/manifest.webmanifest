@@ -1,8 +1,8 @@
 {
-  "name": "Neon Void",
-  "short_name": "Neon Void",
-  "description": "Neon space shooter by Tugrion.",
-  "id": "/neon-void/",
+  "name": "Hullforge",
+  "short_name": "Hullforge",
+  "description": "Build your ship in flight. A space shooter by Tugrion.",
+  "id": "/hullforge/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
@@ -11,8 +11,8 @@
     "standalone"
   ],
   "orientation": "portrait",
-  "background_color": "#070914",
-  "theme_color": "#070914",
+  "background_color": "#050713",
+  "theme_color": "#050713",
   "icons": [
     {
       "src": "icon-192.png",
