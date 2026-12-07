@@ -4197,8 +4197,11 @@ const MPD0=mpDummy();
 function mpDom(id){if(MPDOM&&MPDOM[id]!==undefined)return MPDOM[id];return MPD0}
 function mpExec(c,fn,a,ctx){if(!MPACT.has(fn)||!game||!owner.includes(c))return[];if(fn!=='__pick'&&typeof window[fn]!=='function'&&typeof MPFN[fn]!=='function')return[];
  const keep={selP,selF,mode,MAPMODE,SEL,MSEL,MSELF,MMP,ARMYPCT,NEG:typeof NEG!=='undefined'?NEG:null,UDR},host=game.me;ctx=ctx||{};
- mpSwap(c);MP.swap=true;MP.out=[];const dom={};for(const k in (ctx.dom||{})){const v=String(ctx.dom[k]);dom[k]=new Proxy({},{get:(t,p)=>p==='value'?v:p===Symbol.toPrimitive?()=>v:p==='valueAsNumber'?+v:MPD0[p],set:()=>true})}MPDOM=dom;
+ ctx=mpCtxSafe(c,ctx);a=Array.isArray(a)?a.slice(0,4).map(x=>typeof x==='number'?(Number.isFinite(x)?x:0):typeof x==='string'?x.slice(0,64):typeof x==='boolean'||x===null?x:null):[];
+ if(fn==='setTax')a[0]=Math.max(0,Math.min(60,+a[0]||0));if(fn==='setInv'){if(!['e','p','t'].includes(a[0]))return[];a[1]=Math.max(0,Math.min(60,+a[1]||0))}
+ mpSwap(c);MP.swap=true;MP.out=[];const dom={};for(const k in (ctx.dom||{})){let v=String(ctx.dom[k]).slice(0,64);if(/^\s*-?[\d.,eE+]+\s*$/.test(v)){const x=+v.replace(',','.');v=String(Number.isFinite(x)?Math.max(0,Math.min(1e13,x)):0)}dom[k]=new Proxy({},{get:(t,p)=>p==='value'?v:p===Symbol.toPrimitive?()=>v:p==='valueAsNumber'?+v:MPD0[p],set:()=>true})}MPDOM=dom;
  const kB=typeof BLDK!=='undefined'?BLDK:'UNI';try{if(typeof ctx.BLDK==='string'&&B[ctx.BLDK]!==undefined)BLDK=ctx.BLDK;selP=ctx.selP??-1;selF=ctx.selF||0;MAPMODE=ctx.MAPMODE||'pol';SEL=new Set(ctx.SEL||[]);MSEL=new Set(ctx.MSEL||[]);MSELF=new Set(ctx.MSELF||[]);MMP=ctx.MMP??-1;ARMYPCT=ctx.ARMYPCT||50;if(ctx.NEG)NEG=ctx.NEG;if(ctx.UDR)UDR=ctx.UDR;
+  if(ctx.NEG&&typeof NEG!=='undefined'&&NEG){try{NEG.ws=warScore(c,NEG.c)}catch(e){NEG.ws=-100}}
   if(fn==='__pick'){mode='move';pickAt({x:+a[0],y:+a[1]})}else{mode='play';(MPFN[fn]||window[fn]).apply(null,Array.isArray(a)?a.slice(0,4):[])}}
  catch(e){console.error('mpExec',fn,e)}
  finally{BLDK=kB;MPDOM=null;MP.swap=false;selP=keep.selP;selF=keep.selF;mode=keep.mode;MAPMODE=keep.MAPMODE;SEL=keep.SEL;MSEL=keep.MSEL;MSELF=keep.MSELF;MMP=keep.MMP;ARMYPCT=keep.ARMYPCT;if(keep.NEG)NEG=keep.NEG;UDR=keep.UDR;mpSwap(host)}
@@ -4214,7 +4217,7 @@ function mpWrapUI(){if(MP.host)mpHostWrap();for(const n of MPUI){const f=window[
 // ---------- guest: send actions to the host instead of running them ----------
 const MPGORIG={};
 function mpCtx(){const dom={};document.querySelectorAll('#card input[id],#card select[id],#taxP input[id],#taxP select[id],#techP input[id],#spM input[id],#histP input[id],input[id],select[id]').forEach(e=>{if(e.id&&dom[e.id]===undefined)dom[e.id]=String(e.value).slice(0,60)});
- return{BLDK:typeof BLDK!=='undefined'?BLDK:'UNI',selP,selF,MAPMODE,SEL:[...SEL],MSEL:[...MSEL],MSELF:[...MSELF],MMP,ARMYPCT,NEG:typeof NEG!=='undefined'?NEG:null,UDR,dom}}
+ return{BLDK:typeof BLDK!=='undefined'?BLDK:'UNI',selP,selF,MAPMODE,SEL:[...SEL],MSEL:[...MSEL],MSELF:[...MSELF],MMP,ARMYPCT,NEG:typeof NEG!=='undefined'&&NEG?Object.assign({},NEG,{sel:[...(NEG.sel||[])],ret:[...(NEG.ret||[])]}):null,UDR,dom}}
 function mpGuestOn(){for(const fn of MPACT){if(fn==='__pick'||MPGORIG[fn])continue;const f=window[fn];if(typeof f!=='function')continue;MPGORIG[fn]=f;
   const w=function(...a){const ctx=mpCtx();if(fn==='setTax'||fn==='setInv'){try{f.apply(this,a)}catch(e){}clearTimeout(w.t);w.t=setTimeout(()=>mpSend('act',{fn,a,ctx:mpCtx()}),350);return}
    mpSend('act',{fn,a:a.map(x=>typeof x==='object'?null:x),ctx});if(fn==='rejectOffer'||fn==='acceptOffer'){game.offer=null;closeBar()}if(fn==='mpOfferAns'){toast('⏳ Cevap gönderildi');return}if(['tank','air','missile','mmove'].includes(mode)){mode='play';MSEL.clear();MSELF.clear();req()}MP.waitUntil=Date.now()+1500;toast('⏳ Emir gönderildi');};
@@ -4235,7 +4238,7 @@ function mpOnMsg(m){if(!m||m.from===MP.pid||(m.to&&m.to!==MP.pid))return;const d
   if(m.t==='hello'){const name=cleanName(d.name)||'Oyuncu';if(!MP.players[m.from]&&(MP.started||MP.resumed)){mpSend('deny',{why:'roster'},m.from);return}if(!MP.players[m.from]&&Object.keys(MP.players).length>=7){mpSend('deny',{why:'full'},m.from);return}if(!MP.players[m.from])MP.players[m.from]={name,c:-1,seen:Date.now()};else{MP.players[m.from].name=name;MP.players[m.from].seen=Date.now()}mpLobbyBroadcast();if(MP.started){const c=MP.players[m.from].c;mpSend('welcome',{c,scn:MP.scn,speed:MP.speed},m.from);if(window.MPTEST)mpBroadcastState(m.from);else MP.dirtyAt=MP.dirtyAt||Date.now()}mpLobbyUI();return}
   if(!p)return;p.seen=Date.now();
   if(m.t==='claim'&&!MP.started&&!MP.resumed){const c=+d.c;if(!C[c]||C[c].tribal||Object.values(MP.players).some(q=>q!==p&&q.c===c)||c===MP.me){mpSend('deny',{c},m.from);return}p.c=c;mpLobbyBroadcast();mpLobbyUI();return}
-  if(m.t==='act'&&MP.started&&p.c>=0){const out=mpExec(p.c,d.fn,d.a,d.ctx);if(out.length)mpSend('toast',{t:out},m.from);MP.dirtyAt=MP.dirtyAt||Date.now();return}
+  if(m.t==='act'&&MP.started&&p.c>=0){const now=Date.now();p.rl=(p.rl||[]).filter(t=>now-t<5000);if(p.rl.length>=40)return;p.rl.push(now);const out=mpExec(p.c,d.fn,d.a,d.ctx);if(out.length)mpSend('toast',{t:out},m.from);MP.dirtyAt=MP.dirtyAt||Date.now();return}
   if(m.t==='hb')return;
   if(m.t==='bye'){p.seen=0;mpLobbyUI();return}return}
  if(MP.guest){if(m.t==='lobby'||m.t==='st'||m.t==='welcome'||m.t==='toast'||m.t==='pause')MP.hostSeen=Date.now();
@@ -4414,6 +4417,15 @@ if(typeof showOffer==='function'){const _so=showOffer;window.showOffer=function(
 // fingerprint of everything the map colours depend on (skip expensive repaints when nothing changed)
 function mapSig(){let h=2166136261;for(let i=0;i<N;i++){h=Math.imul(h^owner[i],16777619);h=Math.imul(h^(CORE[i]|0),16777619)}
  const st=MAPMODE==='pol'||MAPMODE==='geo';return h+'|'+MAPMODE+'|'+C.length+'|'+sel+'|'+selC+'|'+SEL.size+'|'+JSON.stringify(game.wars||[]).length+'|'+(st?'':game.turn+'|'+(game.build||[]).length+'|'+(game.proj||[]).length)}
+
+// host side: values coming from a guest are never trusted (indexes, selections, percentages, negotiation)
+function mpCtxSafe(c,x){x=x&&typeof x==='object'?x:{};const ip=v=>Number.isInteger(v)&&v>=0&&v<N;const own=v=>ip(v)&&owner[v]===c;
+ const out={dom:{}};if(x.dom&&typeof x.dom==='object')for(const k of Object.keys(x.dom).slice(0,24))if(/^[A-Za-z0-9_-]{1,24}$/.test(k))out.dom[k]=x.dom[k];
+ out.selP=ip(x.selP)?x.selP:-1;out.selF=Number.isInteger(x.selF)?x.selF:0;out.MAPMODE=typeof x.MAPMODE==='string'&&MODES[x.MAPMODE]!==undefined?x.MAPMODE:'pol';
+ out.SEL=Array.isArray(x.SEL)?x.SEL.filter(own).slice(0,N):[];out.MSEL=Array.isArray(x.MSEL)?x.MSEL.filter(Number.isInteger).slice(0,300):[];out.MSELF=Array.isArray(x.MSELF)?x.MSELF.filter(Number.isInteger).slice(0,300):[];
+ out.MMP=ip(x.MMP)?x.MMP:-1;out.ARMYPCT=Math.max(1,Math.min(100,Math.round(+x.ARMYPCT||50)));out.BLDK=x.BLDK;
+ if(x.NEG&&typeof x.NEG==='object'&&Number.isInteger(x.NEG.c)&&C[x.NEG.c]){const n=x.NEG,L=v=>Array.isArray(v)?v.filter(ip):[];out.NEG={c:n.c,k:n.k,ws:0,occ:L(n.occ),lost:L(n.lost),sel:new Set(L(n.sel)),ret:new Set(L(n.ret)),vas:!!n.vas,gold:!!n.gold,name:typeof n.name==='string'?cleanName(n.name):undefined}}
+ if(x.UDR&&typeof x.UDR==='object')out.UDR={n:cleanName(x.UDR.n||''),f:typeof x.UDR.f==='string'?x.UDR.f.slice(0,40):''};return out}
 
 // ===== CLOUD SAVES (v1.3): every save is also kept in Supabase under a 10-letter cloud code =====
 const CLA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -4991,6 +5003,14 @@ try{const m=$('menu');if(m&&m.style.display!=='none'&&!game)mainMenu()}catch(e){
   try{await cgMulti()}catch(e){console.warn('cg mp',e)}}catch(e){console.warn('CrazyGames SDK',e)}})();
 },0)}
 DICT.push(['⚠ Şu an reklam yok, biraz sonra tekrar dene','⚠ No ad available right now, try again shortly','⚠ لا يوجد إعلان الآن، حاول بعد قليل','⚠ 暂无广告，请稍后再试','⚠ Nessuna pubblicità ora, riprova tra poco','⚠ No hay anuncio ahora, inténtalo pronto','⚠ Gerade keine Werbung, versuche es gleich nochmal','⚠ Aucune pub pour l’instant, réessaie bientôt','⚠ Сейчас нет рекламы, попробуйте позже']);
+// CrazyGames build: 2026/2027 start in peace (no real ongoing wars at start; platform content rules)
+if(window.CG_BUILD){
+ start2026=function(){news('ulusal','📜 Dünya barışta ama gergin. Komşularını iyi izle, sınırlarını güçlendir.')};
+ start2027=start2026;
+ DICT.push(['Gerçek ülkeler, ordular, ekonomi, teknoloji ve uzay. Dünya barışta ama sınırlar gergin','Real countries, armies, economy, technology and space. The world is at peace, but borders are tense','دول وجيوش واقتصاد وتقنية وفضاء حقيقية. العالم في سلام لكن الحدود متوترة','真实的国家、军队、经济、科技与太空。世界处于和平，但边境局势紧张','Paesi, eserciti, economia, tecnologia e spazio reali. Il mondo è in pace, ma i confini sono tesi','Países, ejércitos, economía, tecnología y espacio reales. El mundo está en paz, pero las fronteras están tensas','Echte Länder, Armeen, Wirtschaft, Technik und Raumfahrt. Die Welt ist im Frieden, doch die Grenzen sind angespannt','Pays, armées, économie, technologie et espace réels. Le monde est en paix, mais les frontières sont tendues','Реальные страны, армии, экономика, технологии и космос. В мире мир, но на границах напряжённо']);
+ DICT.push(['📜 Dünya barışta ama gergin. Komşularını iyi izle, sınırlarını güçlendir.','📜 The world is at peace, but tense. Watch your neighbours and strengthen your borders.','📜 العالم في سلام لكنه متوتر. راقب جيرانك وعزّز حدودك.','📜 世界处于和平，但局势紧张。留意你的邻国，加强边防。','📜 Il mondo è in pace, ma teso. Osserva i tuoi vicini e rafforza i confini.','📜 El mundo está en paz, pero tenso. Vigila a tus vecinos y refuerza tus fronteras.','📜 Die Welt ist im Frieden, aber angespannt. Behalte deine Nachbarn im Blick und stärke deine Grenzen.','📜 Le monde est en paix, mais tendu. Surveille tes voisins et renforce tes frontières.','📜 В мире мир, но напряжённо. Следи за соседями и укрепляй границы.']);
+ try{if(typeof buildDict==='function')buildDict()}catch(e){}
+}
 
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 
