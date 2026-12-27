@@ -51,6 +51,11 @@
       var a = t(lang, aria[j].getAttribute("data-i18n-aria"));
       if (typeof a === "string") aria[j].setAttribute("aria-label", a);
     }
+    var ph = document.querySelectorAll("[data-i18n-ph]");
+    for (var k = 0; k < ph.length; k++) {
+      var pv = t(lang, ph[k].getAttribute("data-i18n-ph"));
+      if (typeof pv === "string") ph[k].setAttribute("placeholder", pv);
+    }
     var titleKey = document.documentElement.getAttribute("data-title-key");
     if (titleKey) { var tt = t(lang, titleKey); if (tt) document.title = tt; }
     var sel = document.getElementById("lang-select");
