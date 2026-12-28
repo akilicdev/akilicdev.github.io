@@ -1,0 +1,28 @@
+{
+  "name": "Pixel Çiftlik",
+  "short_name": "Pixel Çiftlik",
+  "description": "Pixel Çiftlik, piksel sanatıyla çizilmiş hikâyeli bir çiftlik oyunu. Boş bir arazide ailenle başla; ek, topla, sat, çiftliğini büyüt. Tarayıcıda ücretsiz oyna.",
+  "lang": "tr",
+  "id": "/pixel-ciftlik/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "background_color": "#1a2320",
+  "theme_color": "#1a2320",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
