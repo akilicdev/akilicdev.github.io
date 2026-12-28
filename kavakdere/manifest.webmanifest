@@ -1,9 +1,9 @@
 {
-  "name": "Pixel Çiftlik",
-  "short_name": "Pixel Çiftlik",
-  "description": "Pixel Çiftlik, piksel sanatıyla çizilmiş hikâyeli bir çiftlik oyunu. Boş bir arazide ailenle başla; ek, topla, sat, çiftliğini büyüt. Tarayıcıda ücretsiz oyna.",
+  "name": "Kavakdere",
+  "short_name": "Kavakdere",
+  "description": "Kavakdere, piksel sanatıyla çizilmiş hikâyeli bir çiftlik oyunu. Boş bir arazide ailenle başla: toprağı sür, odun kes, evini çekiçle kur, sürünü kurttan koru. Tarayıcıda ücretsiz oyna.",
   "lang": "tr",
-  "id": "/pixel-ciftlik/",
+  "id": "/kavakdere/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

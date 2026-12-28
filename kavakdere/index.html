@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Kavakdere — Tugrion</title>
+<meta name="description" content="Kavakdere, piksel sanatıyla çizilmiş hikâyeli bir çiftlik oyunu. Boş bir arazide ailenle başla: toprağı sür, odun kes, evini çekiçle kur, sürünü kurttan koru. Tarayıcıda ücretsiz oyna.">
+<link rel="canonical" href="https://tugrion.com/kavakdere/">
+<meta property="og:title" content="Kavakdere — Tugrion"><meta property="og:description" content="Kavakdere, piksel sanatıyla çizilmiş hikâyeli bir çiftlik oyunu. Boş bir arazide ailenle başla: toprağı sür, odun kes, evini çekiçle kur, sürünü kurttan koru. Tarayıcıda ücretsiz oyna."><meta property="og:image" content="https://tugrion.com/assets/img/games/pc-feature.webp"><meta property="og:url" content="https://tugrion.com/kavakdere/">
+<meta name="theme-color" content="#1a2320">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css?v=2"><script src="game.js?v=2" defer></script>
+</head><body data-v="giris">
+<main id="oyun"><canvas id="dunya" tabindex="0" aria-label="Kavakdere oyun dünyası. Tıklayarak ya da W A S D ile yürünür, E ile iş yapılır."></canvas>
+<div id="giris"><h1>Kavakdere</h1><p>Boş bir arazi, küçük bir ev ve ailen. Gerisi alın teri.</p><div><button id="gir" class="ana" disabled>Hazırlanıyor</button><button id="yeni" hidden>Baştan başla</button></div></div>
+<button id="hedef" class="hud" title="Tıkla, karakter oraya gitsin"><span id="hedefB"></span><span id="hedefS" aria-live="polite"></span><span id="hedefN"></span><span id="hedefC"><i></i></span></button>
+<div id="ust" class="hud"><span class="px"><span id="para" aria-label="Altın">0</span></span><button id="saat" title="Gerçek saat. Tıkla, ışığı değiştir"></button><span id="kova" hidden title="Kovandaki su"><span></span></span><button id="tohumB" hidden title="Ekilecek tohum"></button><button id="cantaB">Çanta</button><button id="rehberB">Rehber</button><button id="menuB">Menü</button></div>
+<button id="gec" class="ince" hidden>Sahneyi geç</button><div id="secim" hidden></div>
+<section id="dukkan" class="pano" hidden aria-label="Nalbur"><div class="bas"><h2>Kerim Usta'nın nalburu</h2><button id="dukK" class="ana">Çık</button></div><p id="dukP" aria-live="polite"></p><ul id="dukL"></ul></section>
+<section id="canta" class="pano hud" hidden aria-label="Çanta"><h2>Çanta</h2><ul id="cantaL"></ul><button id="cantaK">Kapat</button></section>
+<section id="tohum" class="pano hud" hidden aria-label="Tohum seç"></section>
+<section id="defter" class="pano" hidden aria-label="Rehber"><div class="bas"><h2>Rehber</h2><button id="dKapat" class="ana">Oyuna dön</button></div>
+<h3 class="ilk">Şimdi ne yapıyorsun?</h3><p id="dSimdi"></p>
+<h3>Nasıl oynanır?</h3><ol id="dNasil"><li>Yere tıkla, oraya yürürsün. Bir şeye tıkla, gidip işini yaparsın.</li><li>Tarlada her kare ayrı iş ister. Bir kareye tıkla ya da basılı tutup karelerin üstünde gezdir. Klavyede E'ye basılı tut.</li><li>Su kuyudan gelir. Kovan boşalınca kuyuya tıkla. İyi kova ve tırmık nalburda satılır.</li><li>Odun için ağaç kes, taş için kaya kır, vidayı nalburdan al. Yapının tabelasında ne gerektiği yazar. Çekiçlerken yürürsen iş yarım kalır, sonra sürdürebilirsin.</li><li>Müşteriler tezgâha kendileri gelir. Çerçeve yeşilse o ürün sende var demektir: müşteriye tıkla, sat.</li><li>Hayvanlar acıkır. Tavuk buğday, keçi, koyun ve inek ot yer. Aç kalan önce ürün vermez, uzun süre unutulursa ölebilir.</li><li>Kırmızı ünlem görürsen koş: tilki, kurt ya da karga gelmiştir. Yaklaşman yeter, kaçarlar.</li><li>Nine'nin yemeğini yersen bir süre daha hızlı çalışırsın.</li><li>Kaybolursan sarı oku izle ya da sol üstteki karta tıkla.</li></ol>
+<h3>Ürünler</h3><ul id="dUrun"></ul>
+<h3>Hikâye</h3><ul id="dBolum"></ul>
+<h3>Bilmen iyi olur</h3><p>Süreler gerçek dakika ve saniyedir, oyun kapalıyken de işler. Sulanmayan ekin ölmez, iki kat yavaş büyür. Beklemekten sıkılan müşteri gider, yerine yenisi gelir, hiçbir şey kaybetmezsin.</p></section>
+<section id="menu" class="pano" hidden aria-label="Menü"><div class="bas"><h2>Mola</h2><button id="devam" class="ana">Devam et</button></div><div class="s"><button id="mRehber">Rehber</button></div>
+<h3>Işık</h3><div class="s"><button data-isik="gercek">Gerçek saat</button><button data-isik="gunduz">Gündüz</button><button data-isik="aksam">Akşamüstü</button><button data-isik="gece">Gece</button></div>
+<h3>Hava</h3><div class="s"><button data-hava="acik">Açık</button><button data-hava="yagmur">Yağmur</button><button data-hava="sis">Sis</button><button data-hava="kar">Kar</button></div>
+<h3>Ses</h3><label for="ort">Doğa<input id="ort" type="range" min="0" max="1" step=".05" value=".8"></label><label for="muz">Müzik<input id="muz" type="range" min="0" max="1" step=".05" value=".6"></label>
+<h3>Kontroller</h3><p>Fare: tıkla, git ve yap. Klavye: W A S D yürü, Shift koş, E iş yap, I çanta, R rehber, G hedefe git. Telefon: dokun ya da parmağını sürükleyip yürü.</p><p class="alt"><button id="sifir" class="ince">Yeni oyuna başla</button></p></section>
+</main>
+</body></html>
