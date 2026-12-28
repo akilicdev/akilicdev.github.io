@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Hop Bunny</title>
+  <link rel="stylesheet" href="css/game.css">
+  </head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="ui">
+    <!-- Oyun içi göstergeler -->
+    <div id="hud" class="hidden">
+      <div class="hudTop">
+        <div class="hudLeft"><div class="hearts" id="hudHearts"></div><div class="scoreBox"><b id="hudScore">0</b><i id="hudMult"></i></div></div>
+        <div class="hudCenter">
+          <div class="prog" id="hudProg"><i></i><div class="runner"></div><div class="goal" id="hudFlag"></div></div>
+          <div class="goals2" id="hudGoals"></div>
+          <div class="meters hidden" id="hudMeters">0 m</div>
+        </div>
+        <div class="hudRight">
+          <span class="pill"><img id="icoCarrot" alt=""><span id="hudCarrots">0</span></span>
+          <span class="pill"><img id="icoCoin" alt=""><span id="hudCoins">0</span></span>
+          <button class="btn round blue noTap" id="btnPause"></button>
+        </div>
+      </div>
+      <div class="powers" id="hudPowers"></div>
+    </div>
+    <div id="hint"></div>
+    <div id="toast"></div>
+    <div id="intro"><div class="big" id="introTitle"></div><div class="goals" id="introGoals"></div></div>
+
+    <section class="screen show" id="scrLoading"><div class="title">HOP BUNNY</div><div class="loadBar"><i></i></div></section>
+    <section class="screen" id="scrHome"></section>
+    <section class="screen" id="scrMap"></section>
+    <section class="screen" id="scrShop"></section>
+    <section class="screen modal" id="scrPause"></section>
+    <section class="screen modal" id="scrComplete"></section>
+    <section class="screen modal" id="scrFail"></section>
+    <section class="screen modal" id="scrDaily"></section>
+    <section class="screen modal" id="scrSettings"></section>
+    <section class="screen modal" id="scrExit"></section>
+    <section class="screen finale" id="scrFinale"></section>
+  </div>
+  <div id="rotate"><div class="ph">📱</div><div id="rotateTxt"></div></div>
+
+  <script src="js/save.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ads.js"></script>
+  <script src="js/iap.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/worlds.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

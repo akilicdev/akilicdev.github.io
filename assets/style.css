@@ -383,3 +383,6 @@ section{padding:92px 0}
 .story-body section.story-part{padding:0}
 .story-body section.story-talk{padding:22px 26px}
 .story-body{margin-top:26px}
+
+.s-b16{background:radial-gradient(120% 90% at 85% 30%,rgba(255,150,90,.42),transparent 60%)}
+.s-b16 .sl-tag{background:#121428}
