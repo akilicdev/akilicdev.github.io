@@ -386,3 +386,4 @@ section{padding:92px 0}
 
 .s-b16{background:radial-gradient(120% 90% at 85% 30%,rgba(255,150,90,.42),transparent 60%)}
 .s-b16 .sl-tag{background:#121428}
+.b16-gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 26px}.b16-gal img{width:100%;height:auto;border-radius:12px;display:block}
