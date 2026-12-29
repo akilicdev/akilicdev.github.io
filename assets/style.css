@@ -387,3 +387,20 @@ section{padding:92px 0}
 .s-b16{background:radial-gradient(120% 90% at 85% 30%,rgba(255,150,90,.42),transparent 60%)}
 .s-b16 .sl-tag{background:#121428}
 .b16-gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 26px}.b16-gal img{width:100%;height:auto;border-radius:12px;display:block}
+
+/* Word Search XXL: phone screenshots + facts */
+.wsx-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 8px}
+.wsx-facts div{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;box-shadow:0 6px 18px rgba(0,34,79,.06)}
+.wsx-facts b{display:block;font-family:Sora,sans-serif;font-size:28px;line-height:1.1;color:#2f6bff}
+.wsx-facts span{font-size:14px;color:var(--muted);font-weight:700}
+.wsx-hint{display:none;margin:-4px 0 6px;font-size:14px;color:var(--muted);font-weight:700}
+.wsx-phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px;margin:16px 0 10px}
+.wsx-phones figure{margin:0;text-align:center}
+.wsx-phones img{display:block;width:100%;height:auto;aspect-ratio:668/1090;object-fit:cover;border-radius:26px;border:7px solid #141828;box-shadow:0 14px 30px rgba(0,34,79,.18);background:#141828}
+.wsx-phones figcaption{font-size:14px;color:var(--muted);font-weight:700;padding:10px 4px 0}
+@media (max-width:640px){
+ .wsx-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wsx-hint{display:block}
+ .wsx-phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 2px 16px;-webkit-overflow-scrolling:touch}
+ .wsx-phones figure{flex:0 0 62%;scroll-snap-align:start}
+}
