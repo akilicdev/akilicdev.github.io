@@ -25,8 +25,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&amp;family=Sora:wght@700;800&amp;display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=21">
-<script src="/assets/i18n.js?v=25" defer></script>
+<link rel="stylesheet" href="/assets/vitrin.css?v=1">
+<script src="/assets/i18n.js?v=26" defer></script>
 <script src="/assets/site.js?v=16" defer></script>
+<script src="/assets/vitrin.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -44,138 +46,26 @@
   </div>
 </header>
 <main id="main">
-  <section class="hero-slider" data-slider aria-roledescription="carousel" aria-label="Featured games">
-  <div class="slides">
-    <div class="slide s-hbs" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/games/hbs-feature.webp" alt="Hop Bunny Slide: Hopi on a golden pineapple sled" width="1024" height="500"><img class="ico" src="/assets/img/games/hbs-icon.webp" alt="" width="96" height="96"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="sl_new">New · Out now on Google Play</span>
-          <h2 class="sl-title">Hop Bunny Slide</h2>
-          <p data-i18n="hbs_text3">Hopi is back — on a sled! Launch with a giant slingshot and race through 60 levels in six worlds, all the way to the Riverside finale.</p>
-          <div class="btns"><a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.softwaretugra.hopbunnyslide" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="hb_btn">Get it on Google Play</span></a><a class="btn btn-outline" href="/games/hop-bunny-slide.html" data-i18n="details">Details</a></div>
-        </div>
+  <section class="vitrin" aria-label="Tugrion games">
+    <div class="wrap vt-head">
+      <span class="vt-kick" data-i18n="vt_kick">Made by Tugrion</span>
+      <h1 data-i18n="vt_title">Games you can play today</h1>
+      <p data-i18n="vt_lead">Free games for your browser and phone — strategy, action, tycoon, horror and more.</p>
+    </div>
+    <div class="vt-stage" data-vitrin>
+      <div class="vt-track">
+      <a class="vt-g" href="/games/atlas-dominion.html"><span class="vt-lab"><img src="/assets/img/games/atlas-icon.webp" alt="" width="30" height="30"><b>Atlas Dominion</b><i data-i18n="ar_strategy">Strategy</i></span><span class="vt-br" aria-hidden="true"></span><span class="vt-row"><span class="vt-ph l"><img src="/assets/img/games/atlas-map.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/atlas-war.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/atlas-tech.webp" alt="" loading="lazy" decoding="async"></span></span></a>
+      <a class="vt-g" href="/games/hullforge.html"><span class="vt-lab"><img src="/assets/img/games/hf-icon.webp" alt="" width="30" height="30"><b>Hullforge</b><i data-i18n="ar_action">Action</i></span><span class="vt-br" aria-hidden="true"></span><span class="vt-row"><span class="vt-ph p"><img src="/assets/img/games/hf-phone.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/hf-play.webp" alt="" loading="lazy" decoding="async"></span></span></a>
+      <a class="vt-g" href="/games/hop-bunny.html"><span class="vt-lab"><img src="/assets/img/games/../hop-bunny-icon.webp" alt="" width="30" height="30"><b>Hop Bunny</b><i data-i18n="ar_action">Action</i></span><span class="vt-br" aria-hidden="true"></span><span class="vt-row"><span class="vt-ph l"><img src="/assets/img/games/hopbunny-forest.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/hopbunny-fire.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/hb-web-map.webp" alt="" loading="lazy" decoding="async"></span></span></a>
+      <a class="vt-g" href="/games/kavakdere.html"><span class="vt-lab"><img src="/assets/img/games/pc-icon.webp?v=3" alt="" width="30" height="30"><b>Kavakdere</b><i data-i18n="ar_tycoon">Tycoon</i></span><span class="vt-br" aria-hidden="true"></span><span class="vt-row"><span class="vt-ph p"><img src="/assets/img/games/pc-phone.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/pc-ova.webp" alt="" loading="lazy" decoding="async"></span></span></a>
+      <a class="vt-g" href="/games/cig-kofte-master.html"><span class="vt-lab"><img src="/assets/img/games/ckm-icon.webp?v=2" alt="" width="30" height="30"><b>Çiğ Köfte Master</b><i data-i18n="ar_tycoon">Tycoon</i></span><span class="vt-br" aria-hidden="true"></span><span class="vt-row"><span class="vt-ph l"><img src="/assets/img/games/ckm-street.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/ckm-customers.webp" alt="" loading="lazy" decoding="async"></span></span></a>
+      <a class="vt-g" href="/games/word-search-xxl.html"><span class="vt-lab"><img src="/assets/img/games/wsx-icon.webp" alt="" width="30" height="30"><b>Word Search XXL</b><i data-i18n="ar_mobile">Mobile</i></span><span class="vt-br" aria-hidden="true"></span><span class="vt-row"><span class="vt-ph p"><img src="/assets/img/games/wsx-shot-play.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph p"><img src="/assets/img/games/wsx-shot-home.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph p"><img src="/assets/img/games/wsx-shot-win.webp" alt="" loading="lazy" decoding="async"></span></span></a>
+      <a class="vt-g" href="/games/secret-of-bambi.html"><span class="vt-lab"><img src="/assets/img/games/sob-icon.webp?v=2" alt="" width="30" height="30"><b>Secret of Bambi</b><i data-i18n="ar_horror">Horror</i></span><span class="vt-br" aria-hidden="true"></span><span class="vt-row"><span class="vt-ph l"><img src="/assets/img/games/sob-menu.webp" alt="" loading="lazy" decoding="async"></span></span></a>
+      <a class="vt-g" href="/games/hop-bunny-slide.html"><span class="vt-lab"><img src="/assets/img/games/hbs-icon.webp" alt="" width="30" height="30"><b>Hop Bunny Slide</b><i data-i18n="ar_mobile">Mobile</i></span><span class="vt-br" aria-hidden="true"></span><span class="vt-row"><span class="vt-ph l"><img src="/assets/img/games/hbs-feature.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/hbs-world3.webp" alt="" loading="lazy" decoding="async"></span></span></a>
+      <a class="vt-g" href="/games/bursa-16.html"><span class="vt-lab"><img src="/assets/img/games/b16-icon.webp?v=2" alt="" width="30" height="30"><b>Bursa 16</b><i data-i18n="ar_soon">Coming soon</i></span><span class="vt-br" aria-hidden="true"></span><span class="vt-row"><span class="vt-ph l"><img src="/assets/img/games/b16-cad.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/b16-cami.webp" alt="" loading="lazy" decoding="async"></span></span></a>
       </div>
     </div>
-    <div class="slide s-ck" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/games/qa-feature.webp" alt="Quiz Arena: a TV quiz studio with a giant golden vault" width="1024" height="500" loading="lazy"><img class="ico" src="/assets/img/games/qa-icon.webp" alt="" width="96" height="96" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="ad_tag">Play free in your browser</span>
-          <h2 class="sl-title">Quiz Arena</h2>
-          <p data-i18n="qa_text">A quiz show with a 15-question money ladder, four lifelines, fast races and online rooms with friends. Over 1,700 questions. In Turkish.</p>
-          <div class="btns"><a class="btn btn-primary" href="/quiz-arena/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="ad_btn">Play now</span></a><a class="btn btn-outline" href="/games/quiz-arena.html" data-i18n="details">Details</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide s-ck" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/games/pc-feature.webp?v=3" alt="Kavakdere: a pixel art farm with a stone house, mill and wheat field at sunset" width="1024" height="500" loading="lazy"><img class="ico" src="/assets/img/games/pc-icon.webp?v=3" alt="" width="96" height="96" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="ad_tag">Play free in your browser</span>
-          <h2 class="sl-title">Kavakdere</h2>
-          <p data-i18n="pc_text">A story-driven pixel art farm where everything takes honest work. Chop, build, feed the animals, guard them from wolves and watch a family grow up. In Turkish.</p>
-          <div class="btns"><a class="btn btn-primary" href="/kavakdere/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="ad_btn">Play now</span></a><a class="btn btn-outline" href="/games/kavakdere.html" data-i18n="details">Details</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide s-sob" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/games/sob-feature.webp?v=2" alt="Secret of Bambi: the closed Bambi World amusement park at night" width="1024" height="500" loading="lazy"><img class="ico" src="/assets/img/games/sob-icon.webp?v=2" alt="" width="96" height="96" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="ad_tag">Play free in your browser</span>
-          <h2 class="sl-title">Secret of Bambi</h2>
-          <p data-i18n="sb_text">A first-person horror game in an abandoned amusement park and toy factory. Chapter 1 is free in your browser. Ages 12+.</p>
-          <div class="btns"><a class="btn btn-primary" href="/secret-of-bambi/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="ad_btn">Play now</span></a><a class="btn btn-outline" href="/games/secret-of-bambi.html" data-i18n="details">Details</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide s-nv" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/games/hf-feature.webp" alt="Hullforge: a spaceship built from cannon, laser and armour parts" width="1024" height="500" loading="lazy"><img class="ico" src="/assets/img/games/hf-icon.webp" alt="" width="96" height="96" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="ad_tag">Play free in your browser</span>
-          <h2 class="sl-title">Hullforge</h2>
-          <p data-i18n="nv_text">Build your ship in flight: every part enemies drop sticks to your hull. Then blast them all at the enemies. Free in your browser on phone, tablet and computer.</p>
-          <div class="btns"><a class="btn btn-primary" href="/hullforge/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="ad_btn">Play now</span></a><a class="btn btn-outline" href="/games/hullforge.html" data-i18n="details">Details</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide s-ck" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/games/ckm-feature.webp?v=2" alt="Çiğ Köfte Master: Köfti the mascot in front of a street stall" width="1024" height="500" loading="lazy"><img class="ico" src="/assets/img/games/ckm-icon.webp?v=2" alt="" width="96" height="96" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="ad_tag">Play free in your browser</span>
-          <h2 class="sl-title">Çiğ Köfte Master</h2>
-          <p data-i18n="ck_text">Make çiğ köfte, serve customers and grow a street stall into a city-wide brand. Free in your browser on phone, tablet and computer.</p>
-          <div class="btns"><a class="btn btn-primary" href="/cig-kofte-master/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="ad_btn">Play now</span></a><a class="btn btn-outline" href="/games/cig-kofte-master.html" data-i18n="details">Details</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide s-atlas" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/games/atlas-feature.webp" alt="Atlas Dominion: turn-based strategy on a real world map" width="1024" height="500" loading="lazy"><img class="ico" src="/assets/img/games/atlas-icon.webp" alt="" width="96" height="96" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="ad_tag">Play free in your browser</span>
-          <h2 class="sl-title">Atlas Dominion</h2>
-          <p data-i18n="ad_text">Turn-based grand strategy on a real world map. Pick one of 190+ countries in ten eras from 1200 to 2027 — alone or with friends.</p>
-          <div class="btns"><a class="btn btn-primary" href="/atlas-dominion/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="ad_btn">Play now</span></a><a class="btn btn-navy" href="https://play.google.com/store/apps/details?id=com.tugrion.atlasdominion" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:18px;height:18px"><path d="M8 5v14l11-7z"/></svg><span data-i18n="hb_btn">Get it on Google Play</span></a><a class="btn btn-outline" href="/games/atlas-dominion.html" data-i18n="details">Details</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide s-hb" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/hop-bunny-feature.webp?v=2" alt="Hop Bunny: Hopi jumping through a colorful world" width="1024" height="500" loading="lazy"><img class="ico" src="/assets/img/hop-bunny-icon.webp" alt="" width="96" height="96" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="hb_tag">Available on Android</span>
-          <h2 class="sl-title">Hop Bunny</h2>
-          <p data-i18n="hb_text">Run, jump and collect with Hopi the bunny across 5 worlds and 40 levels.</p>
-          <div class="btns"><a class="btn btn-primary" href="/hop-bunny/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="ad_btn">Play now</span></a><a class="btn btn-outline" href="https://play.google.com/store/apps/details?id=com.hopbunny.game" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="hb_btn">Get it on Google Play</span></a><a class="btn btn-outline" href="/games/hop-bunny.html" data-i18n="details">Details</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide s-wsx" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/games/wsx-feature.webp?v=2" alt="Word Search XXL: a word search puzzle with extra-large letters" width="1024" height="500" loading="lazy"><img class="ico" src="/assets/img/games/wsx-icon.webp?v=2" alt="" width="96" height="96" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="soon">Coming soon to Google Play</span>
-          <h2 class="sl-title">Word Search XXL</h2>
-          <p data-i18n="wsx_text">A relaxing word search with extra-large letters, 8 themes, 7 languages, a 24-city journey and daily rewards.</p>
-          <div class="btns"><a class="btn btn-primary" href="/word-search-xxl/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="ad_btn">Play now</span></a><a class="btn btn-outline" href="/games/word-search-xxl.html" data-i18n="details">Details</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide s-b16" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="sl-art"><img class="shot" src="/assets/img/games/b16-feature.webp?v=2" alt="Bursa 16: in-game view of the Mudanya coast at night" width="1024" height="500" loading="lazy"><img class="ico" src="/assets/img/games/b16-icon.webp?v=2" alt="" width="96" height="96" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="sl-tag" data-i18n="ar_soon">Coming soon</span>
-          <h2 class="sl-title">Bursa 16</h2>
-          <p>Drive and explore an open 3D city inspired by Bursa — from Uludağ to Mudanya.</p>
-          <div class="btns"><a class="btn btn-primary" href="/games/bursa-16.html" data-i18n="details">Details</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="slide s-brand" role="group" aria-roledescription="slide">
-      <div class="wrap">
-        <div class="hero-art"><img src="/assets/img/tugrion-mark.svg" alt="Tugrion symbol: three flowing strokes forming the letter T" width="340" height="270" loading="lazy"></div>
-        <div class="sl-text">
-          <span class="eyebrow" data-i18n="hero_eyebrow">Independent creative studio</span>
-          <h1><span data-i18n="hero_title_a" style="color:inherit">Crafted to spark </span><span data-i18n="hero_title_b">curiosity</span></h1>
-          <p data-i18n="hero_text">Tugrion creates games, apps and stories that people of every age love coming back to — made with care and built to last.</p>
-          <div class="btns">
-            <a class="btn btn-primary" href="/games/" data-i18n="btn_games">Explore our games</a>
-            <a class="btn btn-outline" href="/about.html" data-i18n="btn_about">Our story</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="slider-ui">
-    <button type="button" class="sl-btn sl-prev" aria-label="Previous slide">‹</button>
-    <div class="slider-dots"></div>
-    <button type="button" class="sl-btn sl-next" aria-label="Next slide">›</button>
-  </div>
+    <div class="wrap vt-cta"><a class="btn btn-primary" href="/play/" data-i18n="vt_play">Open the Arcade</a><a class="btn btn-outline" href="/games/" data-i18n="vt_all">All games</a></div>
   </section>
 
 <div class="ad-slot" data-slot="top">
