@@ -16,6 +16,7 @@
     track.appendChild(c);
   });
   var phones = Array.prototype.slice.call(track.querySelectorAll(".vt-ph"));
+  var panels = Array.prototype.slice.call(track.querySelectorAll(".vt-g"));
   var x = 0, half = 0, last = 0, paused = false, speed = 38; // px/sn
   function measure() { half = track.scrollWidth / 2; }
   function frame(t) {
@@ -29,9 +30,16 @@
       if (r.right < sr.left - 200 || r.left > sr.right + 200) continue;
       var d = (r.left + r.width / 2 - mid) / w; if (d > 1.2) d = 1.2; if (d < -1.2) d = -1.2;
       var a = Math.abs(d);
-      phones[i].style.transform = "rotateY(" + (-d * 16).toFixed(2) + "deg) scale(" + (1 - a * 0.13).toFixed(3) + ")";
-      phones[i].style.filter = a > 0.55 ? "saturate(" + (1.3 - a * 0.55).toFixed(2) + ") brightness(" + (1.08 - a * 0.14).toFixed(2) + ")" : "";
+      phones[i].style.transform = "rotateY(" + (-d * 10).toFixed(2) + "deg) scale(" + (1 - a * 0.06).toFixed(3) + ")";
+      phones[i].style.filter = "";
       if (a < 0.28) phones[i].classList.add("on"); else phones[i].classList.remove("on");
+    }
+    for (var j = 0; j < panels.length; j++) {
+      var q = panels[j].getBoundingClientRect();
+      if (q.right < sr.left - 200 || q.left > sr.right + 200) continue;
+      var e = Math.abs((q.left + q.width / 2 - mid) / w); if (e > 1.2) e = 1.2;
+      panels[j].style.transform = "scale(" + (1 - e * 0.07).toFixed(3) + ")";
+      panels[j].style.opacity = (1 - Math.max(0, e - 0.6) * 0.5).toFixed(3);
     }
     requestAnimationFrame(frame);
   }
