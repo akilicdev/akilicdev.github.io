@@ -25,9 +25,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&amp;family=Sora:wght@700;800&amp;display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=25">
-<link rel="stylesheet" href="/assets/vitrin.css?v=2">
-<script src="/assets/i18n.js?v=28" defer></script>
-<script src="/assets/site.js?v=16" defer></script>
+<link rel="stylesheet" href="/assets/vitrin.css?v=3">
+<script src="/assets/i18n.js?v=29" defer></script>
+<script src="/assets/site.js?v=17" defer></script>
 <script src="/assets/vitrin.js?v=3" defer></script>
 </head>
 <body>
@@ -45,10 +45,18 @@
   </div>
 </header>
 <main id="main">
+  <section class="ny-hero" data-ny hidden aria-label="2027">
+    <div class="ny-num" aria-label="2027"><span aria-hidden="true">2</span><span aria-hidden="true">0</span><span aria-hidden="true">2</span><span aria-hidden="true">7</span></div>
+    <h2 data-i18n="ny_title">Happy New Year from Tugrion</h2>
+    <p data-i18n="ny_text">Thank you for playing with us in 2026. Our first game of the new year is ready.</p>
+    <div class="btns"><a class="btn btn-primary" href="/pixel-savas/" data-i18n="ny_btn">Play Pixel Savaş</a></div>
+    <svg class="ny-snow" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path fill="#EAF1FB" d="M0 26V14C90 4 170 20 280 13S480 2 600 11s210 9 320 1 190 2 280 6v8z"/></svg>
+  </section>
   <section class="vitrin" aria-label="Tugrion games">
     <h1 class="vt-sr" data-i18n="vt_title">Games you can play today</h1>
     <div class="vt-stage" data-vitrin>
       <div class="vt-track">
+      <a class="vt-g c-ps" href="/games/pixel-savas.html"><span class="vt-lab"><img src="/assets/img/games/ps-icon.webp" alt="" width="30" height="30"><b>Pixel Savaş</b><i data-i18n="g_fight">Fighting</i></span><span class="vt-row"><span class="vt-ph p"><img src="/assets/img/games/ps-phone.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/ps-lunapark.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/ps-tepegoz.webp" alt="" loading="lazy" decoding="async"></span></span></a>
       <a class="vt-g c-atlas" href="/games/atlas-dominion.html"><span class="vt-lab"><img src="/assets/img/games/atlas-icon.webp" alt="" width="30" height="30"><b>Atlas Dominion</b><i data-i18n="ar_strategy">Strategy</i></span><span class="vt-row"><span class="vt-ph l"><img src="/assets/img/games/atlas-map.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/atlas-war.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/atlas-tech.webp" alt="" loading="lazy" decoding="async"></span></span></a>
       <a class="vt-g c-hf" href="/games/hullforge.html"><span class="vt-lab"><img src="/assets/img/games/hf-icon.webp" alt="" width="30" height="30"><b>Hullforge</b><i data-i18n="ar_action">Action</i></span><span class="vt-row"><span class="vt-ph p"><img src="/assets/img/games/hf-phone.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/hf-play.webp" alt="" loading="lazy" decoding="async"></span></span></a>
       <a class="vt-g c-hb" href="/games/hop-bunny.html"><span class="vt-lab"><img src="/assets/img/games/../hop-bunny-icon.webp" alt="" width="30" height="30"><b>Hop Bunny</b><i data-i18n="ar_action">Action</i></span><span class="vt-row"><span class="vt-ph l"><img src="/assets/img/games/hopbunny-forest.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/hopbunny-fire.webp" alt="" loading="lazy" decoding="async"></span><span class="vt-ph l"><img src="/assets/img/games/hb-web-map.webp" alt="" loading="lazy" decoding="async"></span></span></a>
@@ -90,6 +98,17 @@
             </div>
             <p data-i18n="hbs_text3">Hopi is back — on a sled! Launch with a giant slingshot and race through 60 levels in six worlds, all the way to the Riverside finale.</p>
             <div class="btns"><a class="btn btn-navy" href="https://play.google.com/store/apps/details?id=com.softwaretugra.hopbunnyslide" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="hb_btn">Get it on Google Play</span></a><a class="btn btn-outline" href="/games/hop-bunny-slide.html" data-i18n="details">Details</a></div>
+          </div>
+        </article>
+        <article class="game">
+          <a class="game-cover" href="/games/pixel-savas.html" aria-label="Pixel Savaş"><img src="/assets/img/games/ps-feature.webp" alt="Pixel Savaş: original pixel art fighters in front of a volcano" width="1024" height="500" loading="lazy"><span class="soon-badge">NEW</span></a>
+          <div class="game-body">
+            <div class="game-head">
+              <img src="/assets/img/games/ps-icon.webp" alt="" width="60" height="60" loading="lazy">
+              <div><h3><a href="/games/pixel-savas.html">Pixel Savaş</a></h3><span class="tag" data-i18n="ad_tag">Play free in your browser</span></div>
+            </div>
+            <p data-i18n="ps_text">A pixel art fighting game with original heroes, giant bosses, an adventure mode and a tournament. In Turkish.</p>
+            <div class="btns"><a class="btn btn-primary" href="/pixel-savas/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"></path></svg><span data-i18n="ad_btn">Play now</span></a><a class="btn btn-outline" href="/games/pixel-savas.html" data-i18n="details">Details</a></div>
           </div>
         </article>
         <article class="game">

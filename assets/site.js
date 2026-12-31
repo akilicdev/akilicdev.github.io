@@ -199,6 +199,22 @@
     }
   }
 
+  /* ---------- Seasonal theme (New Year, 20 December – 15 January) ---------- */
+  function setupSeason() {
+    var d = new Date(), m = d.getMonth(), day = d.getDate();
+    var hero = document.querySelector("[data-ny]");
+    if (!((m === 11 && day >= 20) || (m === 0 && day <= 15))) return;
+    var css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "/assets/yilbasi.css?v=1";
+    css.onload = function () {
+      if (hero) hero.hidden = false;
+      var js = document.createElement("script");
+      js.src = "/assets/yilbasi.js?v=1";
+      document.head.appendChild(js);
+    };
+    document.head.appendChild(css);
+  }
+
   /* ---------- Start ---------- */
   function start() {
     var y = document.getElementById("year");
@@ -206,6 +222,7 @@
     buildLangSelect();
     applyLang(detectLang());
     loadCounter();
+    setupSeason();
     setupAds();
     setupSlider();
   }
