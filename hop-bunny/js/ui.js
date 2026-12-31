@@ -252,9 +252,8 @@ HB.UI = (function () {
     if (force || h.score !== lastH.score) $("hudScore").textContent = fmt(h.score);
     if (force || h.mult !== lastH.mult) $("hudMult").textContent = h.mult > 1 ? "x" + h.mult : "";
     if (h.mode === "level") {
-      var pct = (h.progress * 100).toFixed(1) + "%";
-      $("hudProg").querySelector("i").style.width = pct;
-      $("hudProg").querySelector(".runner").style.left = pct;
+      var pct = (h.progress * 100).toFixed(0) + "%";
+      if (pct !== hud.pct) { hud.pct = pct; $("hudProg").querySelector("i").style.width = pct; $("hudProg").querySelector(".runner").style.left = pct; }
       var gk = h.carrots + "/" + h.need + "/" + (h.hits <= 1);
       if (gk !== lastGoal) {
         lastGoal = gk;
@@ -610,6 +609,8 @@ HB.UI = (function () {
       click($("btnPause"), openPause);
       openHome();
       scheduleReminder();
+      // dünyaları boş vakitte hazırla: bölüm ve dünya geçişinde takılma olmasın
+      var wn = 0; (function next() { if (wn < HB.WORLD_COUNT) { HB.Art.buildWorld(wn++); setTimeout(next, 120); } })();
     });
     // uygulama arka plana giderse oyunu duraklat
     document.addEventListener("visibilitychange", function () {

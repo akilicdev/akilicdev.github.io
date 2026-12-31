@@ -14,10 +14,12 @@ HB.Game = (function () {
   var cb = {};                          // arayüz geri çağrıları
   var raf = 0, lastT = 0, running = false;
   var ambient = [];
+  var MAX_PIXELS = 1700000, quality = 1, bakeId = 0, slowT = 0, slowN = 0, warm = 0;
+  try { quality = Math.min(1, Math.max(0.5, +sessionStorage.getItem("hb_q") || 1)); } catch (e) {}
 
   /* ---------------- Kurulum ---------------- */
   function init(c, callbacks) {
-    canvas = c; ctx = canvas.getContext("2d"); cb = callbacks || {};
+    canvas = c; ctx = canvas.getContext("2d", { alpha: false }) || canvas.getContext("2d"); cb = callbacks || {};
     resize(); window.addEventListener("resize", resize);
     bindInput();
     loop(performance.now());
@@ -25,10 +27,14 @@ HB.Game = (function () {
 
   function resize() {
     cssW = window.innerWidth; cssH = window.innerHeight;
+    // Çözünürlük: piksel sayısına üst sınır var, yavaş cihazda ayrıca kendiliğinden düşer (quality)
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    var px = cssW * cssH * dpr * dpr;
+    if (px > MAX_PIXELS) dpr *= Math.sqrt(MAX_PIXELS / px);
+    dpr *= quality;
+    canvas.width = Math.max(1, Math.round(cssW * dpr)); canvas.height = Math.max(1, Math.round(cssH * dpr));
     canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
-    scale = cssH / H; VW = cssW / scale;
+    scale = cssH / H; VW = cssW / scale; bakeId++;
   }
 
   /* ---------------- Girdi ---------------- */
@@ -483,8 +489,8 @@ HB.Game = (function () {
     var sy = S.shake > 0 ? (Math.random() - 0.5) * 12 * S.shake / 0.35 : 0;
     ctx.setTransform(k, 0, 0, k, 0, 0);
 
-    drawBackdrop(S.art, 1);
-    if (S.prevArt && S.artFade > 0) { ctx.globalAlpha = S.artFade; drawBackdrop(S.prevArt, 1); ctx.globalAlpha = 1; }
+    drawBackdrop(S.art);
+    if (S.prevArt && S.artFade > 0) { ctx.globalAlpha = S.artFade; drawBackdrop(S.prevArt); ctx.globalAlpha = 1; }
 
     var cam = Math.round(S.cam * 10) / 10;
     ctx.setTransform(k, 0, 0, k, (-cam + sx) * k, sy * k);
@@ -496,21 +502,43 @@ HB.Game = (function () {
     drawFx();
   }
 
-  function drawBackdrop(W, a) {
-    var A = W.art;
-    if (!W.skyGrad) { var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, A.sky[0]); g.addColorStop(0.55, A.sky[1]); g.addColorStop(1, A.sky[2]); W.skyGrad = g; }
-    ctx.fillStyle = W.skyGrad; ctx.fillRect(0, 0, VW + 2, H);
-    // güneş
-    var sunX = VW * 0.78, sunY = 120;
-    var gl = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 150);
+  /* Arka plan bir kez ekran çözünürlüğünde hazırlanır, her karede yalnızca kopyalanır */
+  function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; }
+  function bounds(L) {                       // katmanın dolu olduğu üst satır (boş alanı çizmemek için)
+    if (L.top !== undefined) return L.top;
+    var t = mk(100, 180), x = t.getContext("2d", { willReadFrequently: true });
+    x.drawImage(L.c, 0, 0, 100, 180);
+    var d = x.getImageData(0, 0, 100, 180).data, y = 0;
+    for (var i = 3; i < d.length; i += 4) if (d[i]) { y = Math.floor((i >> 2) / 100); break; }
+    return (L.top = Math.max(0, y - 2) * 4);
+  }
+  function bake(W) {
+    var A = W.art, k = dpr * scale, w = canvas.width, h = Math.ceil((G + 18) * k), LW = HB.Art.LW;
+    var c = mk(w, h), x = c.getContext("2d", { alpha: false }) || c.getContext("2d");
+    x.scale(k, k);
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, A.sky[0]); g.addColorStop(0.55, A.sky[1]); g.addColorStop(1, A.sky[2]);
+    x.fillStyle = g; x.fillRect(0, 0, VW + 2, H);
+    var sunX = VW * 0.78, sunY = 120, gl = x.createRadialGradient(sunX, sunY, 10, sunX, sunY, 150);
     gl.addColorStop(0, A.sun); gl.addColorStop(0.35, hexA(A.sun, 0.55)); gl.addColorStop(1, hexA(A.sun, 0));
-    ctx.fillStyle = gl; ctx.fillRect(sunX - 150, sunY - 150, 300, 300);
-    ctx.beginPath(); ctx.arc(sunX, sunY, 46, 0, Math.PI * 2); ctx.fillStyle = A.sun; ctx.fill();
-    var LW = HB.Art.LW;
-    W.layers.forEach(function (L) {
-      var off = -((S.cam * L.speed) % LW); if (off > 0) off -= LW;
-      for (var x = off; x < VW; x += LW) ctx.drawImage(L.c, Math.floor(x), 0, LW + 1, H);
+    x.fillStyle = gl; x.fillRect(sunX - 150, sunY - 150, 300, 300);
+    x.beginPath(); x.arc(sunX, sunY, 46, 0, Math.PI * 2); x.fillStyle = A.sun; x.fill();
+    var lay = W.layers.map(function (L) {
+      var top = bounds(L), y0 = Math.floor(top * k), lw = Math.round(LW * k), lc = mk(lw, h - y0), q = lc.getContext("2d");
+      q.imageSmoothingQuality = "high"; q.drawImage(L.c, 0, -y0, lw, H * k);
+      return { c: lc, y: y0, w: lw, speed: L.speed };
     });
+    W.baked = { id: bakeId, bg: c, layers: lay };
+  }
+  function drawBackdrop(W) {                 // cihaz pikselinde çalışır
+    if (!W.baked || W.baked.id !== bakeId) bake(W);
+    var B = W.baked, k = dpr * scale;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(B.bg, 0, 0);
+    for (var i = 0; i < B.layers.length; i++) {
+      var L = B.layers[i], off = Math.round(-((S.cam * L.speed * k) % L.w)); if (off > 0) off -= L.w;
+      for (var x = off; x < canvas.width; x += L.w) ctx.drawImage(L.c, x, L.y);
+    }
+    ctx.setTransform(k, 0, 0, k, 0, 0);
   }
   function hexA(hex, a) {
     var n = parseInt(hex.slice(1), 16);
@@ -529,33 +557,49 @@ HB.Game = (function () {
     var A = S.art.art, tex = S.art.ground;
     var spans = visibleSpans(cam);
     // çukur dibi
-    var pitTop = G + 20;
-    if (S.wi === 4) {
-      var lg = ctx.createLinearGradient(0, pitTop, 0, H); lg.addColorStop(0, "#ffcf3a"); lg.addColorStop(0.3, "#ff6a1f"); lg.addColorStop(1, "#a8200a");
-      ctx.fillStyle = lg; ctx.fillRect(cam - 50, G + 60 + Math.sin(S.t * 2) * 4, VW + 100, H);
-    } else { var pg = ctx.createLinearGradient(0, G, 0, H); pg.addColorStop(0, A.pit); pg.addColorStop(1, "#000"); ctx.fillStyle = pg; ctx.fillRect(cam - 50, G + 14, VW + 100, H); }
-
+    if (!S.art.pitGrad) {
+      var pg = ctx.createLinearGradient(0, G, 0, H);
+      if (S.wi === 4) { pg.addColorStop(0.16, "#ffcf3a"); pg.addColorStop(0.42, "#ff6a1f"); pg.addColorStop(1, "#a8200a"); }
+      else { pg.addColorStop(0, A.pit); pg.addColorStop(1, "#000"); }
+      S.art.pitGrad = pg;
+    }
+    if (S.wi === 4) { ctx.fillStyle = S.art.art.sky[2]; ctx.fillRect(cam - 50, G + 14, VW + 100, 60); }
+    ctx.fillStyle = S.art.pitGrad; ctx.fillRect(cam - 50, S.wi === 4 ? G + 60 + Math.sin(S.t * 2) * 4 : G + 14, VW + 100, H);
+    var strip = grassStrip(S.art);
     spans.forEach(function (s) {
-      var x0 = s[0], x1 = s[1];
-      ctx.save();
-      ctx.beginPath(); HB.Art.rr(x0, G, x1 - x0, H - G + 40, s[2] >= x0 - 1 || s[3] <= x1 + 1 ? 16 : 0, ctx); ctx.clip();
-      var tx = Math.floor(x0 / 512) * 512;
-      for (var x = tx; x < x1; x += 512) ctx.drawImage(tex, x, G + 8, 513, 140);
-      ctx.fillStyle = A.dirt[1]; ctx.fillRect(x0, G + 146, x1 - x0, H);
-      ctx.restore();
-      // üst şerit (çimen/kum/kar)
-      ctx.fillStyle = A.grassDark; HB.Art.rr(x0, G - 2, x1 - x0, 28, 12, ctx); ctx.fill();
-      ctx.fillStyle = A.grassTop; HB.Art.rr(x0, G - 6, x1 - x0, 22, 11, ctx); ctx.fill();
-      // tırtıklı kenar
-      ctx.fillStyle = A.grassTop;
-      var start = Math.max(x0 + 8, Math.ceil((cam - 60) / 34) * 34);
-      for (x = start; x < x1 - 8; x += 34) { ctx.beginPath(); ctx.ellipse(x, G + 16, 13, 8, 0, 0, Math.PI); ctx.fill(); }
-      ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fillRect(x0 + 10, G - 3, x1 - x0 - 20, 4);
+      var x0 = s[0], x1 = s[1], x, a, b;
+      for (x = Math.floor(x0 / 512) * 512; x < x1; x += 512) {
+        a = Math.max(x, x0); b = Math.min(x + 512, x1);
+        if (b > a) ctx.drawImage(tex, a - x, 0, b - a, 140, a, G + 8, b - a + 0.6, 140);
+      }
+      // üst şerit (çimen/kum/kar): hazır dokudan
+      var i0 = x0 + 12, i1 = x1 - 12;
+      for (x = Math.floor(i0 / STRIP) * STRIP; x < i1; x += STRIP) {
+        a = Math.max(x, i0); b = Math.min(x + STRIP, i1);
+        if (b > a) ctx.drawImage(strip, (a - x) * 2, 0, (b - a) * 2, 72, a, G - 8, b - a + 0.6, 36);
+      }
+      if (s[2] >= x0 - 1) cap(A, x0, 26);
+      if (s[3] <= x1 + 1) cap(A, x1 - 26, 26);
       // kenar çizgisi (çukur kenarı)
       ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 4;
       if (s[2] >= x0 - 1) { ctx.beginPath(); ctx.moveTo(x0 + 2, G + 10); ctx.lineTo(x0 + 2, H); ctx.stroke(); }
       if (s[3] <= x1 + 1) { ctx.beginPath(); ctx.moveTo(x1 - 2, G + 10); ctx.lineTo(x1 - 2, H); ctx.stroke(); }
     });
+  }
+
+  var STRIP = 544;                           // 16 tırtık (34 birim) = kusursuz tekrar
+  function grassStrip(W) {
+    if (W.strip) return W.strip;
+    var A = W.art, c = mk(STRIP * 2, 72), x = c.getContext("2d"); x.scale(2, 2); x.translate(0, 8);
+    x.fillStyle = A.grassDark; x.fillRect(0, -2, STRIP, 28);
+    x.fillStyle = A.grassTop; x.fillRect(0, -6, STRIP, 22);
+    for (var i = 0; i <= 16; i++) { x.beginPath(); x.ellipse(i * 34, 16, 13, 8, 0, 0, Math.PI); x.fill(); }
+    x.fillStyle = "rgba(255,255,255,.28)"; x.fillRect(0, -3, STRIP, 4);
+    return (W.strip = c);
+  }
+  function cap(A, x, w) {
+    ctx.fillStyle = A.grassDark; HB.Art.rr(x, G - 2, w, 28, 12, ctx); ctx.fill();
+    ctx.fillStyle = A.grassTop; HB.Art.rr(x, G - 6, w, 22, 11, ctx); ctx.fill();
   }
 
   function drawPlatforms(cam) {
@@ -654,6 +698,15 @@ HB.Game = (function () {
     return "run" + (Math.floor(p.runT * 13) % 6);
   }
 
+  var rbCache = {};                          // gökkuşağı kostümü: 12 renk hazır tutulur, her karede filtre çalışmaz
+  function rainbow(img, name, n) {
+    var k = name + n; if (rbCache[k]) return rbCache[k];
+    if (!img || !(img.naturalWidth || img.width)) return img;
+    var c = mk(img.naturalWidth || img.width, img.naturalHeight || img.height), x = c.getContext("2d");
+    if ("filter" in x) x.filter = "sepia(0.5) saturate(3) hue-rotate(" + n * 30 + "deg)";
+    x.drawImage(img, 0, 0); return (rbCache[k] = c);
+  }
+
   function drawPlayer() {
     var p = S.p, team = HB.Art.TEAM[S.skin], tv = Math.floor(S.t / 0.4) % 2, img = HB.Art.hopi(hopiFrame(), tv);
     // gölge
@@ -675,9 +728,8 @@ HB.Game = (function () {
     var sq = p.squash;
     ctx.scale(1 + sq * 0.6, 1 - sq);
     if (p.flip > 0 && p.flip < 1) { ctx.translate(0, -55); ctx.rotate(p.flip * Math.PI * 2); ctx.translate(0, 55); }
-    if (S.skin === "rainbow" && "filter" in ctx) ctx.filter = "sepia(0.5) saturate(3) hue-rotate(" + ((S.t * 180) % 360) + "deg)";
+    if (S.skin === "rainbow") img = rainbow(img, hopiFrame(), Math.floor(S.t * 6) % 12);
     if (img && (img.naturalWidth || img.width)) ctx.drawImage(img, -HOPI_DRAW / 2 + 4, -HOPI_DRAW + 4, HOPI_DRAW, HOPI_DRAW);
-    ctx.filter = "none";
     ctx.restore();
     ctx.globalAlpha = 1;
     // kalkan ve mıknatıs halkası
@@ -730,12 +782,26 @@ HB.Game = (function () {
   /* ---------------- Döngü ---------------- */
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    var dt = Math.min(1 / 30, (now - lastT) / 1000 || 0); lastT = now;
+    var raw = (now - lastT) / 1000 || 0, dt = Math.min(0.1, Math.max(0, raw)); lastT = now;
     if (document.hidden) return;
-    // küçük adımlara böl (hızlı düşüşte delip geçmesin)
-    var steps = dt > 1 / 70 ? 2 : 1;
+    // küçük adımlara böl: yavaş cihazda da oyun hızı aynı kalır, ağır çekime girmez
+    var steps = Math.max(1, Math.ceil(dt * 70));
     for (var i = 0; i < steps; i++) update(dt / steps);
     render();
+    adapt(raw);
+  }
+  /* Kare süresi uzun kalırsa çözünürlüğü bir kademe düşür (en az %50) */
+  function adapt(raw) {
+    if (!S || S.state === "paused" || raw > 0.25 || raw <= 0) return;
+    if (++warm < 30) return;
+    slowT += raw; slowN++;
+    if (slowN < 45) return;
+    var avg = slowT / slowN; slowT = slowN = 0;
+    if (avg > 0.0195 && quality > 0.5) {
+      quality = Math.max(0.5, quality * (avg > 0.028 ? 0.72 : 0.85)); warm = 0;
+      try { sessionStorage.setItem("hb_q", quality.toFixed(2)); } catch (e) {}
+      resize();
+    }
   }
 
   return {
