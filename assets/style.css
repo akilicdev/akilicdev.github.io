@@ -531,3 +531,36 @@ section{padding:72px 0}
 .ab-cta{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:44px 48px;border-radius:28px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-lg)}
 .ab-cta p{color:var(--muted);font-size:18px;margin-top:8px;max-width:32em}
 @media (max-width:900px){.ab-hero-in{grid-template-columns:minmax(0,1fr)}.ab-mark{width:200px;padding:36px;border-radius:28px}.ab-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-stats div:nth-child(2){border-right:0}.ab-name{grid-template-columns:minmax(0,1fr)}.ab-op{justify-self:center;line-height:1}.ab-cta{padding:30px}}
+/* ===== Logo renkleriyle bölümler: lacivert menü, turuncu sayaç, gece mavisi alt bölüm ===== */
+.site-header{background:linear-gradient(180deg,#0C2350,#0A1F44);border-bottom:0;box-shadow:0 10px 30px -14px rgba(4,12,28,.7);backdrop-filter:none;-webkit-backdrop-filter:none}
+.site-header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,rgba(247,132,26,.9) 20%,#FFB35C 50%,rgba(247,132,26,.9) 80%,transparent)}
+.nav a{color:#D3DDEB}
+.nav a:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav a[aria-current="page"]{background:linear-gradient(180deg,#FF9433,#F57C12);color:#081426}
+.lang svg{color:#9FB0C8}
+.lang select{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.lang select option{color:#0A1F44;background:#fff}
+.site-header :focus-visible{outline-color:#FFB35C}
+/* bölüm zeminleri */
+.bg-white{background:#fff}
+.bg-sand{background:linear-gradient(180deg,#FFF7EF,#FFF1E3)}
+/* turuncu sayaç bandı */
+.band-orange{position:relative;isolation:isolate;padding:56px 0;background:radial-gradient(600px 260px at 10% 0%,rgba(255,255,255,.25),transparent 60%),linear-gradient(120deg,#F06F0A,#F7841A 45%,#FFAA45)}
+.band-orange:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background-image:radial-gradient(rgba(255,255,255,.45) 1px,transparent 1.5px);background-size:20px 20px;-webkit-mask-image:linear-gradient(90deg,#000,transparent 60%);mask-image:linear-gradient(90deg,#000,transparent 60%)}
+.band-orange .stat{background:#fff;border:0;border-radius:20px;box-shadow:0 18px 40px -18px rgba(120,45,0,.55)}
+.band-orange .stat b{color:#0A1F44}
+.band-orange .stat.accent{background:#0A1F44}
+.band-orange .stat.accent b{color:#FFB35C}
+.band-orange .stat.accent span{color:#C9D5E6}
+.band-orange .stat span{color:#56667F}
+/* lacivert takip bandı */
+.band-navy{position:relative;isolation:isolate;color:#C9D5E6;background:radial-gradient(700px 320px at 85% 0%,rgba(247,132,26,.22),transparent 60%),linear-gradient(160deg,#12305F,#0A1F44)}
+.band-navy:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 15%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 0%,#000 15%,transparent 70%)}
+.band-navy h2,.band-navy .section-title{color:#fff}
+.band-navy .eyebrow{color:#FFB35C}
+.band-navy .lead,.band-navy p{color:#C9D5E6}
+.band-navy .social{background:#fff;color:#0A1F44;border:0;box-shadow:0 12px 28px -14px rgba(0,0,0,.6)}
+.band-navy .social:hover{background:#F7841A;color:#081426}
+.band-navy .contact a{color:#FFB35C}
+/* alt bölüm: menüden ayrı, en koyu gece mavisi */
+.site-footer{background:radial-gradient(800px 300px at 100% 0%,rgba(247,132,26,.08),transparent 60%),#050C18}
