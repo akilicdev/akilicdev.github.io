@@ -17,7 +17,7 @@
   });
   var phones = Array.prototype.slice.call(track.querySelectorAll(".vt-ph"));
   var panels = Array.prototype.slice.call(track.querySelectorAll(".vt-g"));
-  var x = 0, half = 0, last = 0, paused = false, speed = 38; // px/sn
+  var x = 0, half = 0, last = 0, paused = false, speed = 85; // px/sn
   function measure() { half = track.scrollWidth / 2; }
   function frame(t) {
     if (!last) last = t;
