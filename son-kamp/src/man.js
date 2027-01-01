@@ -1,8 +1,9 @@
 // 3B dağcı: iskelet, ters kinematik, duruşlar, sallanan ekipman, atkı ve ip
+import {HT} from './mountains.js?v=3';
 import * as THREE from '../lib/three.module.min.js';
-import {clamp,lerp,ss,wx,wy,UPM} from './base.js?v=2';
-import {surf,holdZ} from './rock.js?v=2';
-import {A,shoulder} from './sim.js?v=2';
+import {clamp,lerp,ss,wx,wy,UPM} from './base.js?v=3';
+import {surf,holdZ} from './rock.js?v=3';
+import {A,shoulder} from './sim.js?v=3';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Qn=()=>new THREE.Quaternion();
 export async function loadBin(u){const q=atob((await(await fetch(u)).json()).b64),B=new Uint8Array(q.length);for(let i=0;i<q.length;i++)B[i]=q.charCodeAt(i);const b=B.buffer,n=new Uint32Array(b,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const N=h.n,g=new THREE.BufferGeometry();const at=(A_,c,norm)=>{const s=A_.BYTES_PER_ELEMENT*c*N,a=new A_(b.slice(o,o+s));o+=s;return new THREE.BufferAttribute(a,c,norm)};
  const p=at(Int16Array,4,true).array,P=new Float32Array(N*3);for(let i=0;i<N;i++)for(let k=0;k<3;k++)P[i*3+k]=p[i*4+k]/32767*h.scale;g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',at(Int8Array,4,true));const c=at(Uint8Array,4,false);g.setAttribute('aCol',new THREE.BufferAttribute(new Float32Array(c.array),4));g.setAttribute('skinIndex',at(Uint8Array,4,false));g.setAttribute('skinWeight',at(Uint8Array,4,true));{const s=g.attributes.skinWeight.array,f=new Float32Array(N*4);for(let i=0;i<N;i++){const t=s[i*4]+s[i*4+1]+s[i*4+2]+s[i*4+3]||1;for(let k=0;k<4;k++)f[i*4+k]=s[i*4+k]/t}g.setAttribute('skinWeight',new THREE.BufferAttribute(f,4))}g.setIndex(new THREE.BufferAttribute(new Uint32Array(b.slice(o,o+h.i*4)),1));h.geo=g;return h}
@@ -18,7 +19,7 @@ export class Man{constructor(data,mat,scene){this.d=data;const ix=this.ix={};thi
  dispose(){this.scene.remove(this.mesh,this.scarf);this.mesh.geometry.dispose();this.scarf.geometry.dispose()}
  set(n,p,q){const m=this.bones[this.ix[n]].matrixWorld;m.makeRotationFromQuaternion(q);m.setPosition(p)}
  ik(a,t,l1,l2,pole){const d=t.clone().sub(a);let D=d.length();const M=(l1+l2)*.997;let k=1;if(D>M){k=D/M;l1*=k;l2*=k}d.normalize();const c=clamp((l1*l1+D*D-l2*l2)/(2*l1*Math.max(D,.01)),-1,1),s=Math.sqrt(1-c*c),p=pole.clone().addScaledVector(d,-pole.dot(d)).normalize();return a.clone().addScaledVector(d,l1*c).addScaledVector(p,l1*s)}
- update(b,w,dt,o={}){const H=this.h,k=1-Math.exp(-dt*11),kf=1-Math.exp(-dt*16),st=b.state,air=st==='air',stand=st==='stand',time=A.t+(w?w.i*3.1:0);const lz=o.standZ??.62;
+ update(b,w,dt,o={}){const H=this.h,k=1-Math.exp(-dt*11),kf=1-Math.exp(-dt*16),st=b.state,air=st==='air',stand=st==='stand',time=A.t+(w?w.i*3.1:0);const lz=o.standZ??(b.ledge&&b.ledge.top?-.15:.62);
   const zc0=air?Math.max(surf(b.x,b.y),surf(b.hx,b.hy+30)):Math.max(surf(b.x,b.y),surf(b.x,b.y-26)-.05),zh0=Math.max(surf(b.hx,b.hy),surf(b.hx,b.hy+22)-.08);const reach=w&&(w.mode==='reach'||b.hands.some(h=>h.pend))?1:0;
   let zc=zc0+(air?.52:.37+.16*b.rest+.05*Math.sin(b.br)*.2),zh=zh0+(air?.55:.36+.05*reach-.03*b.rest);if(stand){zc=lz;zh=lz}if(b.leap)zc+=.12;this.z.c+=(zc-this.z.c)*k*.75;this.z.h+=(zh-this.z.h)*k*.75;
   const br=Math.sin(b.br)*.006,S=V(wx(b.x),wy(b.y)+br+(stand?-.004:0),this.z.c),P=V(wx(b.hx),wy(b.hy),this.z.h);if(stand){P.x+=Math.sin(time*.55)*.018;S.x+=Math.sin(time*.55)*.006}
@@ -48,7 +49,7 @@ export class Man{constructor(data,mat,scene){this.d=data;const ix=this.ix={};thi
    this.set('uarm'+L,a,rot(R.u,basis(d1,n)));this.set('farm'+L,E,rot(R.f,basis(d2,n)));this.set('hand'+L,wr,pq);
    this.curl[i]+=(cu-this.curl[i])*kf;const c=this.curl[i],fq=(q,an)=>q.clone().multiply(Qn().setFromAxisAngle(R.ax,an));const qa=fq(pq,c*.95),pa=wr.clone().add(H['finA'+L].clone().sub(H['hand'+L]).applyQuaternion(pq)),qb=fq(qa,c*.95),pb=pa.clone().add(H['finB'+L].clone().sub(H['finA'+L]).applyQuaternion(qa));this.set('finA'+L,pa,qa);this.set('finB'+L,pb,qb);const ta=fq(pq,c*.35),t0=wr.clone().add(H['thA'+L].clone().sub(H['hand'+L]).applyQuaternion(pq)),tb=fq(ta,c*.5);this.set('thA'+L,t0,ta);this.set('thB'+L,t0.clone().add(H['thB'+L].clone().sub(H['thA'+L]).applyQuaternion(ta)),tb)}
   // bacaklar
-  for(let i=0;i<2;i++){const L=i?'R':'L',R=this.R[L],sd=i?1:-1,f=b.feet[i];const a=pp.clone().add(H['thigh'+L].clone().sub(H.pelvis).applyQuaternion(qP));let zt=stand?lz:air?this.z.h-.06:(f.hold?holdZ(f.hold)+.10:surf(f.x,f.y)+.03);if(f.k<1&&!stand&&!air)zt+=Math.sin(f.k*Math.PI)*.10;this.fz[i]+=(zt-this.fz[i])*kf;const c=V(wx(f.x),wy(f.y),this.fz[i]);let td,an,pole;if(stand){td=V(sd*.18,0,-1);an=c.clone().add(V(0,.074,.05));pole=V(sd*.12,0,-1)}else if(air){td=V(sd*.1,-.45,-.8);an=c.clone().add(V(0,.05,.02));pole=V(sd*.4,.15,-.7)}else{const t=f.hold?.10:.42;td=V(sd*.34,t,-1);an=c.clone().add(V(-sd*.05,.055-t*.09,.185));pole=V(sd*1.0,.42,-.25)}
+  for(let i=0;i<2;i++){const L=i?'R':'L',R=this.R[L],sd=i?1:-1,f=b.feet[i];const a=pp.clone().add(H['thigh'+L].clone().sub(H.pelvis).applyQuaternion(qP));let zt=stand?lz:air?this.z.h-.06:(f.hold?holdZ(f.hold)+(HT[f.hold.t].ry?HT[f.hold.t].r*HT[f.hold.t].rz*(f.hold.s||1)*.45:.06):surf(f.x,f.y)+.03);if(f.k<1&&!stand&&!air)zt+=Math.sin(f.k*Math.PI)*.10;this.fz[i]+=(zt-this.fz[i])*kf;const c=V(wx(f.x),wy(f.y),this.fz[i]);let td,an,pole;if(stand){td=V(sd*.18,0,-1);an=c.clone().add(V(0,.074,.05));pole=V(sd*.12,0,-1)}else if(air){td=V(sd*.1,-.45,-.8);an=c.clone().add(V(0,.05,.02));pole=V(sd*.4,.15,-.7)}else{const t=f.hold?.02:.42;td=V(sd*.34,t,-1);an=c.clone().add(V(-sd*.05,.055-t*.09,.185));pole=V(sd*1.0,.42,-.25)}
    const E=this.ik(a,an,R.l3,R.l4,pole),d1=E.clone().sub(a),d2=an.clone().sub(E),pn=pole.clone().addScaledVector(d1.clone().normalize(),-pole.dot(d1.clone().normalize()));const n=d1.clone().normalize().cross(pn.normalize()).normalize();
    this.set('thigh'+L,a,rot(R.t,basis(d1,n)));this.set('shin'+L,E,rot(R.s,basis(d2,n)));const qf=rot(R.ft,basis(td,V(0,1,0)));this.set('foot'+L,an,qf);const qt=air||stand?qf:qf.clone().multiply(Qn().setFromAxisAngle(V(1,0,0),.22));this.set('toe'+L,an.clone().add(H['toe'+L].clone().sub(H['foot'+L]).applyQuaternion(qf)),qt)}
   // atkı (bez)

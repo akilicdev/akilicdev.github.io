@@ -1,7 +1,7 @@
 // 3B kaya: duvar yüzeyi, parça parça ağ üretimi, tek tek yontulmuş tutamaklar
 import * as THREE from '../lib/three.module.min.js';
-import {fb,cell1,cell2,clamp,ss,lerp,rng,UPM,wx,wy} from './base.js?v=2';
-import {edges,HT} from './mountains.js?v=2';
+import {fb,cell1,cell2,clamp,ss,lerp,rng,UPM,wx,wy} from './base.js?v=3';
+import {edges,HT} from './mountains.js?v=3';
 const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 let L=null,off=0,topYm=0;
 export function useLevel(l){L=l;off=l.seed*3.7;topYm=l.H/UPM}
@@ -14,12 +14,14 @@ export function wallZ(X,Y,sd=0,free=false){const Z=L.m.z,o=off+sd*517;const px=X
  if(Z.col>.02){const u=X*1.65+(fb(X*9,Y*9+o)-.5)*1.2,i=Math.floor(u),f=u-i-.5,j=Math.floor(Y/2.6+hash(i,9)*4);z+=Z.col*((hash(i,2)-.5)+.55*(hash(i,j)-.5)-f*f*1.5)}
  if(free)return z;
  const e=edges(L,Math.min(-Y*UPM,20)),e0=wx(e[0]),e1=wx(e[1]);let d=Math.min(X-e0,e1-X)+f1*.55+(fb(X*26+o,Y*26)-.5)*1.5;
- for(const l of L.ledges){const q=Y-wy(l.y);if(q>-1.4&&q<3.4&&!l.top){const c=wx(l.camp.x),r=l.y?2.5:5.5,k=ss(3.4,2.4,q)*(l.y?ss(-1.4,-.3,q):1)*ss(r+1.3,r,Math.abs(X-c));if(k>0)z=lerp(z,z*.22-.18,k)}}
+ for(const l of L.ledges){const q=Y-wy(l.y);if(q>-1.4&&q<3.4&&!l.top){const c=wx(l.camp.x),r=l.y?2.1:5.5,k=ss(3.4,2.4,q)*(l.y?ss(-1.4,-.3,q):1)*ss(r+1.3,r,Math.abs(X-c));if(k>0)z=lerp(z,z*.22-.18,k)}}
  const cx=wx(L.routeX(-L.H)),ty=topYm-Math.max(0,Math.abs(X-cx)-1.75)*.85+(fb(X*40,9)-.5)*.5*ss(1.4,2.4,Math.abs(X-cx))-Y+.02;
  if(d<1.3){const q=(1.3-d)/1.3;z-=q*q*.95;if(d<0)z+=d*3.4}
  if(ty<1.2){const q=(1.2-Math.max(ty,0))/1.2;z-=q*q*.5*ss(1.2,2,Math.abs(X-cx));if(ty<0)z+=ty*5.5;if(ty<-.10)return -60}
  return z}
-export const surf=(x,y)=>wallZ(wx(x),wy(y));
+// zirve bloğunun yan yüzü: ağ (topMesh) ile aynı biçim, tırmanıcı ve tutamaklar dışında kalır
+export const topK=(c,s,r)=>(1+(fb(c*70+9,s*70)-.5)*.34)*(1-.27*ss(1.0,1.13,r));
+export const surf=(x,y)=>{const X=wx(x),Y=wy(y),z=wallZ(X,Y),d=topYm-Y;if(d<-3||d>4.4)return z;const r=Math.min(1.13,Math.pow(Math.max(d,.02)/1.7,1/13)),c=(X-(L.tcx??(L.tcx=wx(L.routeX(-L.H)))))/(2.75*r);if(Math.abs(c)>=1)return z;const s=Math.sqrt(1-c*c);return Math.max(z,-1.55+s*r*2.72*topK(c,s,r))};
 // ---- yontulmuş kaya parçası ----
 export function chunkRock(seed,sx,sy,sz,nu=16,nv=11,kind='free'){const r=rng(seed),P=[];for(let i=0;i<12;i++){let a=r()*6.283,z=r()*2-1,q=Math.sqrt(1-z*z);P.push([q*Math.cos(a),z,q*Math.sin(a),.66+r()*.3])}
  if(kind==='jug'){P.push([0,.98,.2,.42],[.1,.95,-.25,.46],[0,-.72,.69,.74])}if(kind==='crimp')P.push([0,.99,.12,.5],[0,-.45,.9,.6]);if(kind==='slope'){for(const p of P)p[3]=.86+r()*.12}if(kind==='crumb')for(let i=0;i<5;i++){P[i][3]=.5+r()*.2}
@@ -28,7 +30,8 @@ export function chunkRock(seed,sx,sy,sz,nu=16,nv=11,kind='free'){const r=rng(see
 function normals(pos,idx){const n=new Float32Array(pos.length);for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3,ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){n[k]+=x;n[k+1]+=y;n[k+2]+=z}}for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l}return n}
 export function geo(pos,idx,aT){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new THREE.BufferAttribute(normals(pos,idx),3));if(aT)g.setAttribute('aT',new THREE.BufferAttribute(new Float32Array(aT),4));g.setIndex(idx.length>65535*3||pos.length/3>65535?new THREE.BufferAttribute(new Uint32Array(idx),1):new THREE.BufferAttribute(new Uint16Array(idx),1));return g}
 export const moving=h=>h.t==='crumb'||h.t==='drift'||h.t==='glass';
-export function holdShape(h){const T=HT[h.t],s=T.r*h.s,k=h.t==='ice'?'slope':h.t==='drift'?'jug':h.t;return chunkRock(h.sd,s,s*T.ry,s*T.rz,18,12,k)}
+export const LD={hn:[18,12]};
+export function holdShape(h){const T=HT[h.t],s=T.r*h.s,k=h.t==='ice'?'slope':h.t==='drift'?'jug':h.t;return chunkRock(h.sd,s,s*T.ry,s*T.rz,LD.hn[0],LD.hn[1],k)}
 export const holdZ=h=>h._z??(h._z=surf(h.x0,h.y0)+HT[h.t].r*.12);
 // ---- duvar parçaları ----
 export const CHM=6;const XR=9.6;

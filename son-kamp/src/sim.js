@@ -1,6 +1,6 @@
 // Tırmanış fiziği: gövde, eller, ayaklar, denge, güç, ip, tehlikeler
-import {TAU,clamp,lerp,ss,hyp,dist,UPM} from './base.js?v=2';
-import {HT,edges,wxAt} from './mountains.js?v=2';
+import {TAU,clamp,lerp,ss,hyp,dist,UPM} from './base.js?v=3';
+import {HT,edges,wxAt} from './mountains.js?v=3';
 export const ARM=66,LEG=72,G=1500,SH=17,STAND=123;
 export let L=null;export const setLevel=l=>{L=l};
 export let W=null;export const setW=w=>{W=w};
@@ -10,6 +10,8 @@ export function newBody(x,y){const f=s=>({x:x+s*13,y:y+STAND,tx:x+s*13,ty:y+STAN
  return{x,y,vx:0,vy:0,hx:x,hy:y+42,hvx:0,hvy:0,hands:[h(-1),h(1)],feet:[f(-1),f(1)],look:{x,y:y-100},state:'stand',ledge:null,fallY:y,air:0,leap:0,hang:false,L:0,ham:0,chalk:0,save:0,br:0,bal:0,sup:1,rest:0,idle:0,win:0,hurt:0}}
 export function newPlayer(i){return{i,b:null,pit:[],clip:-1,pitN:0,pitMax:8,ropeMax:740,chalk:3,mode:null,ptr:{x:0,y:0},reach:-1,foot:-1,hover:null,leap0:null,climbRope:false,drain:1,wind:1,boot:1,axe:0,cramp:0,oxy:0,o2:100,cap:100,ev:[],mate:null,key:null}}
 const emit=(n,d)=>W.ev.push([n,d]);
+// ayağın basacağı üst nokta: tutamağın üstü
+export const footY=h=>h.y-(HT[h.t].ry?HT[h.t].r*HT[h.t].ry*(h.s||1)*UPM*.80:3)+1;
 export const shoulder=(b,i)=>({x:b.x+(i?SH:-SH),y:b.y-3});
 export const gripped=b=>b.hands.filter(h=>h.hold);
 export function holdNear(p,R,ok){let best=null,bd=R;for(const h of L.holds){if(h.y>p.y+R||h.y<p.y-R||h.broken)continue;const d=hyp(h.x-p.x,h.y-p.y);if(d<bd&&(!ok||ok(h))){bd=d;best=h}}return best}
@@ -23,7 +25,7 @@ export function pDown(p,R){const b=W.b;W.ptr=p;if(b.ham>0||b.win)return;b.idle=0
 export function leapVec(){const l=W.leap0;let x=(l.x-W.ptr.x)*6.4,y=(l.y-W.ptr.y)*6.4;const m0=hyp(x,y),M=790*(.72+.28*Math.min(...W.b.hands.map(h=>h.st))/100);let m=m0;if(m>M){x*=M/m;y*=M/m;m=M}return{x,y,m}}
 export function pUp(){const b=W.b;if(W.mode==='leap'){const v=leapVec();if(v.m>210){for(const h of b.hands){h.from=h.hold;h.hold=null;h.st=Math.max(0,h.st-14)}b.vx=v.x;b.vy=v.y;b.hvx=v.x;b.hvy=v.y;b.leap=.001;b.fallY=b.y;b.state='air';b.air=0;b.hang=false;setRope(b);emit('leap')}}
  else if(W.mode==='reach'){const h=b.hands[W.reach];if(W.hover){h.pend=W.hover;h.pt=.9}}
- else if(W.mode==='foot'){const f=b.feet[W.foot];const c=holdNear(W.ptr,42,h=>hyp(h.x-b.hx,h.y-b.hy)<LEG+8);f.hold=c;f.man=true;f.sx=f.x;f.sy=f.y;f.tx=c?c.x:f.x;f.ty=c?c.y-5:f.y;f.k=0;if(c)emit('foot',c)}
+ else if(W.mode==='foot'){const f=b.feet[W.foot];const c=holdNear(W.ptr,54,h=>hyp(h.x-b.hx,footY(h)-b.hy)<LEG+12&&footY(h)>b.hy+4&&b.feet[1-W.foot].hold!==h)||holdNear(W.ptr,34,h=>hyp(h.x-b.hx,footY(h)-b.hy)<LEG+12&&footY(h)>b.hy+4);f.hold=c;f.man=true;f.sx=f.x;f.sy=f.y;f.tx=c?c.x:f.x;f.ty=c?footY(c):f.y;f.k=0;if(c)emit('foot',c)}
  W.mode=null;W.reach=-1;W.foot=-1;W.hover=null}
 export function cancel(){W.mode=null;W.reach=-1;W.foot=-1;W.hover=null}
 const anchor=()=>{if(W.clip>=0)return W.pit[W.clip];const m=W.mate;if(m&&m.b&&(gripped(m.b).length||m.b.state==='stand')&&dist(m.b,W.b)<640)return{x:m.b.hx,y:m.b.hy,mate:1};return null};
@@ -54,6 +56,7 @@ export function step(dt){const b=W.b,m=L.m;b.br+=dt*(Math.min(b.hands[0].st,b.ha
   if(gr.length===2){const[a,c]=gr,lo=Math.max(a.y,c.y),hi=Math.min(a.y,c.y);tx=(a.x+c.x)/2;ty=Math.max(Math.min(lo+20,hi+58),hi+26)+b.rest*7}
   else{const a=gr[0];if(P){const dx=P.x-a.x,dy=P.y-a.y,D=hyp(dx,dy)||1,q=Math.min(D/2,ARM-3),sag=Math.sqrt(Math.max(0,(ARM-7)**2-q*q));tx=a.x+dx/D*q;ty=a.y+dy/D*q+Math.min(sag,42)*.8}else{tx=a.x-a.side*14;ty=a.y+54;k=42;d=6}}
   if(W.mode==='leap'){const v=leapVec();ty+=v.m*.026;tx-=v.x*.02}
+  if(!P)for(const f of b.feet)if(f.man&&f.hold){const dx=f.hold.x-b.hx,dy=footY(f.hold)-b.hy,D=hyp(dx,dy);if(D>LEG-5){const q=(D-LEG+5)*1.5/D;tx+=dx*q;ty+=dy*q}}
   // yorgunken ağır
   const f=Math.min(...gr.map(h=>h.st))/100;k*=.55+.45*Math.min(1,f*1.6);
   for(const l of L.ledges)if(b.x>l.x0&&b.x<l.x1&&b.y<=l.y-STAND+4&&ty>l.y-STAND)ty=l.y-STAND;
@@ -62,6 +65,7 @@ export function step(dt){const b=W.b,m=L.m;b.br+=dt*(Math.min(b.hands[0].st,b.ha
  b.vx+=ax*dt;b.vy=Math.min(2100,b.vy+ay*dt);const oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;
  for(let it=0;it<3;it++)for(let i=0;i<2;i++){const h=b.hands[i];if(!h.hold)continue;const s=shoulder(b,i),dx=s.x-h.x,dy=s.y-h.y,D=hyp(dx,dy);if(D>ARM){const q=(D-ARM)/D;b.x-=dx*q;b.y-=dy*q;const nx=dx/D,ny=dy/D,vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=vn*nx;b.vy-=vn*ny}}}
  let stand=false;for(const l of L.ledges){const Y=l.y-STAND;if(b.x>l.x0-6&&b.x<l.x1+6&&oy<=Y+1.5&&b.y>=Y-(gr.length?0:2)&&b.vy>=-5){if(!gr.length){const v=b.vy;b.y=Y;b.vy=0;stand=true;if(b.state==='air'&&b.air>.15)emit('land',{h:b.y-b.fallY,l,v})}else if(b.y>=Y){b.y=Y;b.vy=Math.min(0,b.vy);stand=true}b.ledge=l}}
+ if(!stand)for(const l of L.ledges){const c=l.camp;if(!c||!c.id||b.y<l.y-STAND+32||b.y>l.y+290)continue;const lim=c.side>0?l.x0-44:l.x1+44,q=(b.x-lim)*c.side;if(q>0&&q<190){b.x-=Math.min(q,420*dt)*c.side;if(b.vx*c.side>0)b.vx*=-.1}}
  if(!stand&&gr.length)b.ledge=null;const e=edges(L,b.y);if(!stand){if(b.x<e[0]+34){b.x=e[0]+34;b.vx*=-.2}if(b.x>e[1]-34){b.x=e[1]-34;b.vx*=-.2}}
  if(W.clip>=0){const c=W.pit[W.clip];if(hyp(b.hx-c.x,b.hy-c.y)>W.ropeMax&&!b.hang&&b.state!=='air'){W.clip=-1;emit('unrope')}}
  if(!b.hang&&b.state!=='air')for(let i=0;i<W.pit.length;i++){const q=W.pit[i];if(i!==W.clip&&hyp(q.x-b.x,q.y-b.y)<64&&(W.clip<0||W.pit[W.clip].y>q.y+20)){W.clip=i;emit('clip')}}
@@ -97,21 +101,21 @@ export function step(dt){const b=W.b,m=L.m;b.br+=dt*(Math.min(b.hands[0].st,b.ha
  for(let i=0;i<2;i++){const f=b.feet[i],sd=i?1:-1;let X,Y;
   if(b.state==='air'){const t=A.t*(b.hang?1.6:8)+i*2.4;f.hold=null;f.man=false;X=b.hx+sd*10-b.vx*.02+Math.sin(t)*(b.hang?5:16);Y=b.hy+64+Math.cos(t)*(b.hang?2:9);const q=1-Math.exp(-dt*(b.hang?7:12));f.x+=(X-f.x)*q+b.vx*dt*(1-q);f.y+=(Y-f.y)*q+b.vy*dt*(1-q);f.tx=f.x;f.ty=f.y;f.k=1}
   else if(W.mode==='foot'&&W.foot===i){f.x+=(W.ptr.x-f.x)*.2;f.y+=(W.ptr.y-f.y)*.2;f.tx=f.x;f.ty=f.y;f.k=1}
-  else{if(f.hold){f.tx=f.hold.x;f.ty=f.hold.y-6}
+  else{if(f.hold){f.tx=f.hold.x;f.ty=footY(f.hold)}
    if(stand){X=b.hx+sd*13;Y=b.ledge.y;f.hold=null;f.man=false}else{X=b.hx+sd*(24+sd*Math.sin(b.y*.02)*5);Y=b.hy+46+Math.sin(b.y*.031+i*3)*9}
-   const o=hyp(f.tx-X,f.ty-Y),far=hyp(f.tx-b.hx,f.ty-b.hy)>LEG-2||f.ty<b.hy+2,oth=b.feet[1-i];if(f.k>=1&&(f.hold?far||(!f.man&&o>38):f.man?far:o>(stand?16:27))&&(oth.k>=.6||o>50)){f.sx=f.x;f.sy=f.y;f.man=false;f.hold=null;const c=stand?null:holdNear({x:X,y:Y+6},30,h=>hyp(h.x-b.hx,h.y-6-b.hy)<LEG-6&&h!==oth.hold);if(c){f.hold=c;f.tx=c.x;f.ty=c.y-6}else{f.tx=X+(X-f.tx)*.3;f.ty=stand?Y:Y+(Y-f.ty)*.22}f.k=0;if(!stand)emit('scuff',f)}
+   const o=hyp(f.tx-X,f.ty-Y),far=hyp(f.tx-b.hx,f.ty-b.hy)>(f.man?LEG+16:LEG-2)||f.ty<b.hy+2,oth=b.feet[1-i];if(f.k>=1&&(f.hold?far||(!f.man&&o>38):f.man?far:o>(stand?16:27))&&(oth.k>=.6||o>50)){f.sx=f.x;f.sy=f.y;f.man=false;f.hold=null;const c=stand?null:holdNear({x:X,y:Y+6},30,h=>hyp(h.x-b.hx,footY(h)-b.hy)<LEG-6&&h!==oth.hold);if(c){f.hold=c;f.tx=c.x;f.ty=footY(c)}else{f.tx=X+(X-f.tx)*.3;f.ty=stand?Y:Y+(Y-f.ty)*.22}f.k=0;if(!stand)emit('scuff',f)}
    if(f.k<1){f.k=Math.min(1,f.k+dt*(5.5+1.5*b.hands[0].st/100));const q=f.k*f.k*(3-2*f.k);f.x=lerp(f.sx,f.tx,q);f.y=lerp(f.sy,f.ty,q)-Math.sin(q*Math.PI)*(stand?8:5)}else{f.x=f.tx;f.y=f.ty}}
   const dx=f.x-b.hx-sd*8,dy=f.y-b.hy-4,D=hyp(dx,dy);if(D>LEG){f.x=b.hx+sd*8+dx/D*LEG;f.y=b.hy+4+dy/D*LEG}
   if(b.state==='climb'&&f.k>=.8&&W.foot!==i){const q=f.hold?(f.man?1:.85):.42;const z=q*(1-.35*A.wet)*(m.ice?[.75,.95,1.1][W.cramp]:1);sup+=z/2;sx+=f.x*z*.8;sw+=z*.8}}
  for(const h of gr){sx+=h.x;sw+=1}b.sup=stand?1:clamp(sup,0,1);const bt=stand||!sw?0:clamp((b.x-sx/sw)/46+(gr.length===1?gr[0].side*-.12:0),-1.2,1.2);b.bal+=(bt-b.bal)*Math.min(1,dt*7);if(gr.length===1&&!stand)b.vx+=b.bal*46*dt;
  // güç
  const two=gr.length===2,busy=W.mode==='reach'||pi>=0;b.idle=busy||W.mode||b.ham>0||!two?0:b.idle+dt;b.rest+=((b.idle>1.6&&two&&gr.every(h=>HT[h.hold.t].two>0)&&b.sup>.3?1:0)-b.rest)*Math.min(1,dt*2.4);
- for(const h of b.hands){if(h.hold){const t=h.hold.t,T=HT[t];let r=stand?20:two?T.two:T.one;if(r>0)r*=W.boot*(1+.35*b.rest)*(1-.3*A.wet);
-    else{r*=W.drain*(1+p*.12)*(L.diff||1)*(1.32-.5*b.sup)*(1+.75*Math.max(0,Math.abs(b.bal)-.25));if(b.chalk>0)r*=.55;if(A.gustW>.3)r*=1.6;if(b.ham>0)r*=.6;r*=1+.45*A.wet*(t==='slope'?1.6:1);if(t==='ice')r*=[1.5,.75,.5][W.axe];if(A.avalW>.3)r*=1.8}
+ for(const h of b.hands){if(h.hold){const t=h.hold.t,T=HT[t];let r=stand?34:two?T.two:T.one;if(r>0)r*=1.45*W.boot*(1+.35*b.rest)*(1-.3*A.wet);
+    else{r*=(two?.5:.55)*W.drain*(1+p*.12)*(L.diff||1)*(1.32-.5*b.sup)*(1+.75*Math.max(0,Math.abs(b.bal)-.25));if(b.chalk>0)r*=.55;if(A.gustW>.3)r*=1.6;if(b.ham>0)r*=.6;r*=1+.45*A.wet*(t==='slope'?1.6:1);if(t==='ice')r*=[1.5,.75,.5][W.axe];if(A.avalW>.3)r*=1.8}
    h.st=clamp(h.st+r*dt,0,W.cap);
    // yanlış tutuşta kayma
-   const risk=(t==='slope'?1:t==='ice'&&!W.axe?.9:t==='crimp'?.4:.12)*Math.max(0,1-h.st/42)*(.5+Math.abs(b.bal)+.6*A.wet);if(!stand&&risk>0&&Math.random()<risk*dt*1.6&&h.slide<=0){h.slide=13;h.st=Math.max(0,h.st-7);emit('slide',h)}
+   const risk=(t==='slope'?1:t==='ice'&&!W.axe?.9:t==='crimp'?.4:.12)*Math.max(0,1-h.st/26)*(.5+Math.abs(b.bal)+.6*A.wet);if(!stand&&risk>0&&Math.random()<risk*dt*1.6&&h.slide<=0){h.slide=13;h.st=Math.max(0,h.st-7);emit('slide',h)}
    if(h.st<=0){h.hold=null;h.cramp=true;emit('slip','tired')}
    else if(t==='crumb'||t==='glass'){const q=h.hold,M=t==='glass'?4.2:3;q.used+=dt;if(q.used>M*.48&&!q.w){q.w=1;emit('crack',q)}if(q.used>M){q.broken=22;q.w=0;emit('crumble',q);A.ev.push(['gone',q]);b.hands.forEach(z=>{if(z.hold===q)z.hold=null})}}}
-  else h.st=clamp(h.st+(stand||b.hang?30:busy?9:20)*W.boot*dt,0,W.cap);if(h.st>30)h.cramp=false}
+  else h.st=clamp(h.st+(stand||b.hang?42:busy?18:32)*W.boot*dt,0,W.cap);if(h.st>30)h.cramp=false}
  const lt=P||(gr.length?{x:b.x+Math.sin(A.t*.4)*30*b.rest,y:b.y-90}:{x:b.x,y:b.y-60});b.look.x+=(lt.x-b.look.x)*dt*6;b.look.y+=(lt.y-b.look.y)*dt*6}

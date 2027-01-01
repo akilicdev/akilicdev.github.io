@@ -1,5 +1,5 @@
 // Sekiz dağ: ölçü, kaya yapısı, ışık, hava ve rota kuralları
-import {rng,fb,ss,hyp,lerp,clamp,UPM} from './base.js?v=2';
+import {rng,fb,ss,hyp,lerp,clamp,UPM} from './base.js?v=3';
 const h=s=>[1,3,5].map(i=>Math.pow(parseInt(s.slice(i,i+2),16)/255,2.2));
 const sky=(...k)=>k.map(([t,top,mid,hor,sun,si,el,az])=>({t,top:h(top),mid:h(mid),hor:h(hor),sun:h(sun),si,el,az}));
 // el: güneş yüksekliği (derece), az: yan açı (derece, - sol), si: güneş şiddeti
@@ -45,19 +45,19 @@ export function edges(L,y){const s=L.seed*.013,c=800+Math.sin(y*.00061+s)*95+Mat
 export function buildLevel(m){const L={m,seed:m.seed,H:(m.top-m.base)*UPM,holds:[],gems:[],pages:[],ledges:[],camps:[],branches:[]};const r=rng(m.seed),H=L.H,alt=y=>m.base-y/UPM;
  const s0=m.seed*.013,routeX=L.routeX=y=>800+Math.sin(y*.00061+s0)*130+Math.sin(y*.0017+2+s0)*62;const holds=L.holds;
  const lim=[...m.camps,m.top+2];const pick=o=>{let v=r();for(const k in o){v-=o[k];if(v<0)return k}return'jug'};
- const add=(x,y,t,main)=>{const o={x,y,x0:x,y0:y,t,main:!!main,id:holds.length,broken:0,used:0,s:.88+r()*.3,ph:r()*6.28,sd:(r()*1e6)|0,vx:0};holds.push(o);return o};
+ const add=(x,y,t,main)=>{const o={x,y,x0:x,y0:y,t,main:!!main,ord:holds.length,id:holds.length,broken:0,used:0,s:.88+r()*.3,ph:r()*6.28,sd:(r()*1e6)|0,vx:0};holds.push(o);return o};
  const near=(x,y,d)=>{for(let i=holds.length-1;i>=0&&i>holds.length-70;i--)if(hyp(holds[i].x-x,holds[i].y-y)<d)return true;return false};
- [m.base,...m.camps].forEach((a,i)=>{const y=-(a-m.base)*UPM;let x=routeX(y);if(i)x+=i%2?70:-70;const c={id:i,m:a,y,x,kind:m.ck[i]};L.camps.push(c);L.ledges.push(i?{y,x0:x-235,x1:x+235,camp:c}:{y:0,x0:-500,x1:2100,camp:c})});
+ [m.base,...m.camps].forEach((a,i)=>{const y=-(a-m.base)*UPM;const rx=routeX(y),e=edges(L,y),sd=(e[0]+e[1])/2>=rx?1:-1,x=i?rx+sd*212:rx;/* çıkıntı rotanın yanında durur, rota taşın içinden geçmez */const c={id:i,m:a,y,x,sx:i?rx+sd*104:x,rx,side:sd,kind:m.ck[i]};L.camps.push(c);L.ledges.push(i?{y,x0:Math.min(rx+sd*22,rx+sd*402),x1:Math.max(rx+sd*22,rx+sd*402),camp:c}:{y:0,x0:-500,x1:2100,camp:c})});const inBox=(x,y)=>L.ledges.some(l=>l.camp&&l.camp.id&&x>l.x0-60&&x<l.x1+60&&y<l.y+330&&y>l.y-120);
  L.ledges.push({y:-H,x0:routeX(-H)-170,x1:routeX(-H)+170,top:true});
- let y=-158,x=routeX(y)-24,side=1,n=0,since=0,gs=1;add(x,y,'jug',1);
- while(y>-H-60){const si=lim.findIndex(q=>alt(y)<q),sec=m.secs[si<0?3:si];const D=lerp(sec.d[0],sec.d[1],r()),ang=lerp(.12,.95,r());let nx=x+side*Math.sin(ang)*D;const ny=y-Math.cos(ang)*D,c=routeX(ny);if(Math.abs(nx-c)>120)nx=x+Math.sign(c-x)*Math.sin(ang)*D;
-  side=-side;x=nx;y=ny;n++;let t=n%sec.rest===0?'jug':pick(sec.mix);const nc=L.ledges.some(l=>Math.abs(l.y-140-y)<140);if(nc||y<-H+280)t='jug';if(y<-H+50)break;add(x,y,t,1);since++;
-  if(r()<.55){const ex=x+(r()<.5?-1:1)*lerp(78,150,r()),ey=y+lerp(-45,45,r()),e=edges(L,ey);if(ex>e[0]+60&&ex<e[1]-60&&!near(ex,ey,56))add(ex,ey,pick(sec.mix))}
-  if(since>9&&!nc&&y>-H+520){since=0;gs=-gs;let bx=x,by=y;const k=3+(r()*3|0),e=edges(L,by);for(let i=0;i<k;i++){const px=bx+gs*lerp(62,88,r()),py=by+lerp(-38,22,r());if(px<e[0]+70||px>e[1]-70)break;bx=px;by=py;if(!near(bx,by,46))add(bx,by,i===k-1?'jug':pick(sec.mix))}
+ let toCamp=0,y=-158,x=routeX(y)-24,side=1,n=0,since=0,gs=1;add(x,y,'jug',1);
+ while(y>-H-60){const si=lim.findIndex(q=>alt(y)<q),sec=m.secs[si<0?3:si];const D=lerp(sec.d[0],sec.d[1],r()),ang=lerp(.12,.95,r());let nx=x+side*Math.sin(ang)*D;const ny=y-Math.cos(ang)*D,c=routeX(ny);if(Math.abs(nx-c)>120)nx=x+Math.sign(c-x)*Math.sin(ang)*D;let fy=ny;const lg=L.ledges.find(l=>l.camp&&l.camp.id&&!l.ok&&y<l.y+500);if(lg){const q=lg.camp;if(y<=lg.y-146){lg.ok=1;add(q.rx+q.side*10,Math.min(y+6,lg.y-178),'jug',1);nx=q.rx+q.side*84;fy=lg.y-142;toCamp=q.id}else{const xc=q.rx-q.side*74+side*lerp(6,18,r()),dx=clamp(xc-x,-66,66),d=Math.min(D,92);nx=x+dx;fy=y-Math.max(40,Math.sqrt(d*d-dx*dx))}}
+  side=-side;x=nx;y=fy;n++;let t=n%sec.rest===0?'jug':pick(sec.mix);const nc=!!lg||L.ledges.some(l=>Math.abs(l.y-140-y)<140);if(nc||y<-H+280)t='jug';if(y<-H+50)break;{const o=add(x,y,t,1);if(toCamp){o.camp=toCamp;toCamp=0}}since++;
+  if(r()<.55&&!lg){const ex=x+(r()<.5?-1:1)*lerp(78,150,r()),ey=y+lerp(-45,45,r()),e=edges(L,ey);if(ex>e[0]+60&&ex<e[1]-60&&!near(ex,ey,56)&&!inBox(ex,ey))add(ex,ey,pick(sec.mix))}
+  if(since>9&&!nc&&y>-H+520){since=0;gs=-gs;let bx=x,by=y;const k=3+(r()*3|0),e=edges(L,by);for(let i=0;i<k;i++){const px=bx+gs*lerp(62,88,r()),py=by+lerp(-38,22,r());if(px<e[0]+70||px>e[1]-70||inBox(px,py))break;bx=px;by=py;if(!near(bx,by,46))add(bx,by,i===k-1?'jug':pick(sec.mix))}
    const g=3+(r()*2|0);for(let i=0;i<g;i++)L.gems.push({x:bx+gs*20+(r()-.5)*70,y:by-36-r()*42,v:2,id:L.gems.length});L.branches.push({x:bx,y:by,s:gs})}
   else if(n%5===0)L.gems.push({x:x-side*36,y:y-32,v:1,id:L.gems.length})}
  const tx=routeX(-H);{let l=holds.filter(h=>h.main).at(-1),g=0;while(hyp(l.x-(tx-30),l.y-(-H+74))>104&&g++<6){const a=tx-30-l.x,b=-H+74-l.y,D=hyp(a,b);l=add(l.x+a/D*88,l.y+b/D*88,'jug',1)}}add(tx-30,-H+74,'jug',1);add(tx+32,-H+12,'jug',1).exit=1;
  const span=m.top-m.base;[.10,.38,.64,.88].forEach((f,i)=>{const a=m.base+f*span,b=L.branches.reduce((p,c)=>Math.abs(alt(c.y)-a)<Math.abs(alt(p.y)-a)?c:p);L.pages.push({id:i,x:b.x+b.s*8,y:b.y-50})});
- holds.sort((a,b)=>b.y-a.y);return L}
+ holds.filter(h=>h.main).forEach((h,i)=>h.ord=i);holds.sort((a,b)=>b.y-a.y);return L}
 export const wxAt=(m,p)=>{let k=m.wx[0];for(const q of m.wx)if(p>=q[0])k=q;return k[1]};
 export function skyAt(m,t,o={}){const K=m.sky;let i=0;while(i<K.length-2&&t>K[i+1].t)i++;const a=K[i],b=K[i+1],u=clamp((t-a.t)/(b.t-a.t),0,1);for(const k of['top','mid','hor','sun'])o[k]=[0,1,2].map(j=>lerp(a[k][j],b[k][j],u));for(const k of['si','el','az'])o[k]=lerp(a[k],b[k],u);return o}

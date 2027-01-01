@@ -1,5 +1,5 @@
 // Bütün sesler kodla üretilir
-import {A} from './sim.js?v=2';import {ss,clamp} from './base.js?v=2';
+import {A} from './sim.js?v=3';import {ss,clamp} from './base.js?v=3';
 export const AU={on:true,mus:true,c:null,m:null};let surf_='granite',ice=0,key=0;
 export function initAudio(){if(AU.c){if(AU.c.state==='suspended')AU.c.resume();return}const X=window.AudioContext||window.webkitAudioContext;if(!X)return;try{const c=AU.c=new X();AU.m=c.createGain();AU.m.gain.value=AU.on?.9:0;const cp=c.createDynamicsCompressor();AU.m.connect(cp);cp.connect(c.destination);
  const nb=(s,f)=>{const b=c.createBuffer(1,c.sampleRate*s,c.sampleRate),d=b.getChannelData(0);f(d);return b};const brown=nb(3,d=>{let l=0;for(let i=0;i<d.length;i++){l=l*.985+(Math.random()*2-1)*.05;d[i]=l*3.2}});AU.wn=nb(1.5,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
