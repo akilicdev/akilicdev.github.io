@@ -674,3 +674,35 @@ h1,h2,h3{color:var(--head)}
 .ct-links a{padding:9px 16px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:#D5DEEB;text-decoration:none;font-weight:700;font-size:14px}
 .ct-links a:hover{border-color:rgba(247,132,26,.5);color:#fff}
 @media (max-width:900px){.ct-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* fikir kutusu */
+.nav>a.nav-idea{background:linear-gradient(180deg,#FF9433,#F57C12);color:#081426;margin-left:6px}
+.nav>a.nav-idea:hover,.nav>a.nav-idea[aria-current="page"]{background:#FFA952;color:#081426}
+.nav>a.nav-idea:after{display:none}
+.idea-band{background:linear-gradient(100deg,#FF9433,#F57C12);padding:30px 0}
+.idea-band .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.idea-band h2{color:#081426;font-size:clamp(24px,3vw,34px)}
+.idea-band p{color:#2A1602;font-weight:700;margin:8px 0 0;font-size:18px}
+.idea-band .btn{background:#0B1B36;color:#fff}.idea-band .btn:hover{background:#15305C;color:#fff}
+.idea{max-width:720px;display:grid;gap:26px;padding:34px;border-radius:24px;background:linear-gradient(180deg,#152139,#111A2C);border:1px solid var(--line);box-shadow:var(--shadow)}
+.idea[hidden],.idea-f[hidden]{display:none}
+.idea fieldset{border:0;margin:0;padding:0;min-width:0}
+.idea legend,.idea-f>label{font-family:"Sora",sans-serif;font-weight:700;font-size:17px;color:#fff;padding:0;margin-bottom:12px;display:block}
+.idea-kinds{display:flex;flex-wrap:wrap;gap:10px}
+.idea-kinds label{position:relative;cursor:pointer}
+.idea-kinds input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.idea-kinds span{display:flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#D5DEEB;font-weight:700}
+.idea-kinds input:checked+span{background:#F7841A;border-color:#F7841A;color:#081426}
+.idea-kinds input:focus-visible+span{outline:3px solid #FFC38A;outline-offset:3px}
+.idea-f textarea,.idea-f input,.idea-f select{width:100%;box-sizing:border-box;font:inherit;font-size:17px;color:#fff;background:#0B1424;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:13px 16px;min-height:50px}
+.idea-f textarea{resize:vertical;line-height:1.5}
+.idea-f textarea::placeholder{color:#93A3BC;opacity:1}
+.idea-f :is(textarea,input,select):focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.idea-f small{display:block;margin-top:8px;color:#A9B8CF;font-size:14px}
+.idea-x{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.idea-note{color:#A9B8CF;font-size:15px;margin:0}
+.idea-end{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap}
+.idea-end .btn:disabled{opacity:.6;cursor:wait}
+.idea-end p{margin:0;color:#FFC38A;font-weight:700}
+.idea-done h2{color:#fff}.idea-done p{margin:0;color:#D5DEEB;font-size:18px}.idea-done .btn{justify-self:start}.idea-done:focus{outline:0}
+@media (max-width:560px){.idea{padding:22px;gap:22px}.idea-band .btn{width:100%}.nav>a.nav-idea{margin-left:0}}

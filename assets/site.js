@@ -36,8 +36,10 @@
     adsenseSlots: { top: "", middle: "", article: "" }, // ad unit IDs from AdSense
     // Visitor counter: our own Supabase function (unique visitors per day, no raw IPs stored).
     counterUrl: "https://lhhwltdrmptjkjdkwgfq.supabase.co/rest/v1/rpc/site_hit",
-    counterKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoaHdsdGRybXB0amtqZGt3Z2ZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNDg0MjksImV4cCI6MjEwOTgyNDQyOX0.IfeFWsZcBAKkQ9laPiX8bBJ0sGVamzkxA3b20bGIs0g" // public anon key: it can only call site_hit()
+    counterKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoaHdsdGRybXB0amtqZGt3Z2ZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNDg0MjksImV4cCI6MjEwOTgyNDQyOX0.IfeFWsZcBAKkQ9laPiX8bBJ0sGVamzkxA3b20bGIs0g" // public anon key: it can only call site_hit() and site_idea()
   };
+
+  window.TUGRION_KEY = CONFIG.counterKey; // fikir kutusu aynı herkese açık anahtarı kullanır
 
   var DICT = window.TUGRION_I18N || {};
   var SUPPORTED = Object.keys(DICT);
