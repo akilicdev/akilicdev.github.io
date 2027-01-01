@@ -1,0 +1,22 @@
+/* Tugrion canlı arayüz: kapak önizlemeleri, koşan kahramanlar, düğme ve menü hareketleri */
+.nav>a{position:relative}
+.nav>a:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:3px;border-radius:3px;background:#FE8101;transform:scaleX(0);transform-origin:left;transition:transform .22s cubic-bezier(.3,.9,.4,1)}
+.nav>a:hover:after,.nav>a:focus-visible:after,.nav>a[aria-current]:after{transform:none}
+.brand img{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.brand:hover img{transform:translateX(3px) skewX(-7deg)}
+.btn svg{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}.btn:hover svg{transform:translateX(3px) scale(1.14)}
+.btn:active,.social:active{transform:translateY(1px) scale(.97)}
+.game{--ac:255,150,50;transition:transform .28s cubic-bezier(.3,.9,.4,1),box-shadow .28s,border-color .28s}
+.game:hover,.game:focus-within,.game.play{border-color:rgba(var(--ac),.75);box-shadow:0 0 0 1px rgba(var(--ac),.45),0 26px 60px -22px rgba(var(--ac),.55)}
+.game .game-head img{transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+@media (hover:hover){.game:hover{transform:translateY(-6px)}.game:hover .game-head img{transform:rotate(-7deg) scale(1.1)}.social:hover svg{transform:translate(2px,-2px)}.pillar-link:hover .ic svg{animation:cn-hop .5s cubic-bezier(.3,1.5,.5,1)}.post-card:hover .thumb img{transform:scale(1.05)}}
+.social svg,.post-card .thumb img{transition:transform .3s cubic-bezier(.3,1.2,.4,1)}.post-card .thumb{overflow:hidden}
+@keyframes cn-hop{40%{transform:translateY(-7px)}70%{transform:translateY(1px)}}
+.game-cover{overflow:hidden}
+.cn-sh{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .38s;pointer-events:none}.cn-sh.on{opacity:1}
+.game-cover .cn-sh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .38s}.game-cover .cn-sh img.on{opacity:1;animation:cn-pan 2.4s linear both}
+@keyframes cn-pan{from{transform:scale(1.02)}to{transform:scale(1.1)}}
+.cn-bar{position:absolute;left:14px;right:14px;bottom:12px;display:flex;gap:5px}.cn-bar i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}.cn-bar i:before{content:"";display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}.cn-bar i.done:before{transform:none}.cn-bar i.on:before{animation:cn-fill 1.7s linear forwards}@keyframes cn-fill{to{transform:none}}
+.game-cover .soon-badge{z-index:2}
+.band-orange.cn-run{padding-bottom:128px;overflow:hidden}.cn-run canvas{position:absolute;left:0;bottom:0;width:100%;height:120px;cursor:pointer;touch-action:pan-y}
+.vt-stage{cursor:grab;touch-action:pan-y}.vt-stage.drag{cursor:grabbing}.vt-stage.drag a{pointer-events:none}.vt-g,.vt-g img{-webkit-user-drag:none;user-select:none}
+@media (prefers-reduced-motion:reduce){.game,.btn svg,.brand img,.game .game-head img{transition:none}.game:hover{transform:none}}

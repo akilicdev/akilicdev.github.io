@@ -21,7 +21,8 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; touch-action: none; }
 body { font-family: "LapsusPro", "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif; color: var(--ink); }
-#game { position: fixed; inset: 0; display: block; }
+#game { position: fixed; inset: 0; display: block; will-change: transform; }
+#hud { contain: layout paint; }
 
 #ui { position: fixed; inset: 0; pointer-events: none; }
 .hidden { display: none !important; }
@@ -119,7 +120,7 @@ body { font-family: "LapsusPro", "Arial Rounded MT Bold", "Trebuchet MS", Arial,
 #hud { position: absolute; inset: 0; pointer-events: none; padding: 10px calc(14px + var(--sr)) 10px calc(14px + var(--sl)); }
 .hudTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .hearts { display: flex; gap: 2px; }
-.hearts img { width: 36px; height: 32px; transition: transform .2s; filter: drop-shadow(0 2px 0 rgba(0,0,0,.3)); }
+.hearts img { width: 36px; height: 32px; transition: transform .2s; }
 .hearts img.lost { filter: grayscale(1) brightness(.6) opacity(.55); transform: scale(.85); }
 .hearts img.bump { animation: bump .4s; }
 @keyframes bump { 40% { transform: scale(1.4); } }
