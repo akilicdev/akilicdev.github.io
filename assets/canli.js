@@ -1,7 +1,7 @@
 /* Tugrion canlı arayüz. innerHTML yok, dışarıya istek yok; yalnızca sayfadaki ve sitedeki görseller kullanılır. */
 (function () {
   "use strict";
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var TG = window.TG || { calm: false, off: false, lite: false };
   var hover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
   var here = location.pathname;
   [].forEach.call(document.querySelectorAll(".nav > a"), function (a) { var p = a.getAttribute("href"); if (p === here || (p.length > 1 && p.slice(-1) === "/" && here.indexOf(p) === 0)) a.setAttribute("aria-current", "page"); });
@@ -29,14 +29,14 @@
       at = (at + 1) % im.length; tm = setTimeout(step, 1700);
     }
     this.play = function () {
-      if (!L.length || active === me) return; if (active) active.stop(); active = me; if (!box) build(); at = 0; el.classList.add("play");
+      if (!L.length || active === me || TG.off) return; if (active) active.stop(); active = me; if (!box) build(); at = 0; el.classList.add("play");
       var f = box.querySelector("img"), go = function () { if (active === me) { clearTimeout(tm); box.classList.add("on"); step(); } };
       if (f.complete && f.naturalWidth) go(); else f.onload = go;
     };
     this.stop = function () { clearTimeout(tm); el.classList.remove("play"); if (box) box.classList.remove("on"); if (active === me) active = null; };
   }
   var cards = [].map.call(document.querySelectorAll(".games .game"), function (e) { return new Card(e); });
-  if (!reduce) {
+  {
     if (hover) cards.forEach(function (c) { var w = 0; c.el.addEventListener("mouseenter", function () { w = setTimeout(c.play, 180); }); c.el.addEventListener("mouseleave", function () { clearTimeout(w); c.stop(); }); });
     else if (window.IntersectionObserver && cards.length) {   // telefonda: ekranın ortasındaki kart oynar
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { cards.forEach(function (c) { if (c.el.querySelector(".game-cover") === e.target) { if (e.isIntersecting) c.play(); else c.stop(); } }); }); }, { rootMargin: "-32% 0px -38% 0px", threshold: 0.6 });
@@ -46,16 +46,16 @@
 
   /* ---- Turuncu şeritte koşan kahramanlar (dokununca zıplarlar) ---- */
   var band = document.querySelector(".band-orange");
-  if (!band || reduce || !window.IntersectionObserver) return;
+  if (!band || !window.IntersectionObserver) return;
   var cv = document.createElement("canvas"), c = cv.getContext("2d"), img = new Image(), w = 0, dpr = 1, H = 120, FW = 112, FH = 96, R = [], span = 0, on = false, raf = 0, last = 0, puffs = [];
   cv.setAttribute("aria-hidden", "true"); band.classList.add("cn-run"); band.appendChild(cv);
   function size() {
-    w = band.clientWidth; dpr = Math.min(1.5, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+    w = band.clientWidth; dpr = TG.lite ? 1 : Math.min(1.5, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
     var n = Math.min(8, Math.max(4, Math.round(w / 170))), gap = Math.max(130, (w + 200) / n); span = gap * n; R = [];
     for (var i = 0; i < n; i++) R.push({ i: i, x: i * gap, y: 0, vy: 0, wait: 2 + Math.random() * 6 });
   }
   function draw(t) {
-    raf = 0; if (!on || document.hidden) return; var dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
+    raf = 0; if (!on || document.hidden || TG.off) return; if (TG.lite && t - last < 30) { raf = requestAnimationFrame(draw); return; } var dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H); c.fillStyle = "rgba(90,34,4,.55)"; c.fillRect(0, H - 14, w, 14); c.fillStyle = "rgba(255,226,170,.55)"; c.fillRect(0, H - 15, w, 2);
     for (var i = puffs.length - 1; i >= 0; i--) { var p = puffs[i]; p.l += dt * 2.4; if (p.l > 1) { puffs[i] = puffs[puffs.length - 1]; puffs.pop(); continue; } c.fillStyle = "rgba(255,240,214," + (0.5 * (1 - p.l)).toFixed(2) + ")"; c.fillRect(Math.round(p.x - p.l * 14), Math.round(H - 18 - p.l * 8), 5, 5); }
     c.imageSmoothingEnabled = false;
@@ -66,8 +66,8 @@
     });
     raf = requestAnimationFrame(draw);
   }
-  function wake() { if (on && !raf && !document.hidden && img.naturalWidth) { last = performance.now(); raf = requestAnimationFrame(draw); } }
+  function wake() { if (on && !raf && !document.hidden && !TG.off && img.naturalWidth) { last = performance.now(); raf = requestAnimationFrame(draw); } }
   cv.addEventListener("pointerdown", function (e) { var x = e.clientX - cv.getBoundingClientRect().left, b = null; R.forEach(function (r) { if (Math.abs(r.x - x) < 60 && (!b || Math.abs(r.x - x) < Math.abs(b.x - x))) b = r; }); if (b && !b.y) b.vy = -310; });
-  img.onload = wake; size(); window.addEventListener("resize", size); document.addEventListener("visibilitychange", wake);
+  img.onload = wake; size(); window.addEventListener("resize", size); window.addEventListener("tg:motion", wake); window.addEventListener("tg:lite", size); document.addEventListener("visibilitychange", wake);
   new IntersectionObserver(function (e) { on = e[0].isIntersecting; if (on && !img.src) img.src = "/assets/img/kosu.webp?v=1"; wake(); }, { rootMargin: "300px" }).observe(cv);
 })();

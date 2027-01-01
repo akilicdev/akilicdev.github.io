@@ -1,5 +1,5 @@
 // Sekiz dağ: ölçü, kaya yapısı, ışık, hava ve rota kuralları
-import {rng,fb,ss,hyp,lerp,clamp,UPM} from './base.js';
+import {rng,fb,ss,hyp,lerp,clamp,UPM} from './base.js?v=2';
 const h=s=>[1,3,5].map(i=>Math.pow(parseInt(s.slice(i,i+2),16)/255,2.2));
 const sky=(...k)=>k.map(([t,top,mid,hor,sun,si,el,az])=>({t,top:h(top),mid:h(mid),hor:h(hor),sun:h(sun),si,el,az}));
 // el: güneş yüksekliği (derece), az: yan açı (derece, - sol), si: güneş şiddeti

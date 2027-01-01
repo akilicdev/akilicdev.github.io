@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var TG = window.TG || { calm: false, off: false, lite: false };
   function svg(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
@@ -16,17 +16,19 @@
   if (header) {
     var box = document.createElement("div");
     box.className = "ny-bulbs"; box.setAttribute("aria-hidden", "true");
-    var W = 2600, s = svg("svg", { width: W, height: 34, viewBox: "0 0 " + W + " 34" }), step = 130, d = "M0 2";
+    // Ampuller üç ayrı katmanda yanıp söner: her karede yeniden çizilmez, yalnız saydamlık değişir.
+    var W = 2600, step = 130, d = "M0 2", L = [];
+    for (var k = 0; k < 4; k++) { L.push(svg("svg", { width: W, height: 34, viewBox: "0 0 " + W + " 34", "class": k ? "b b" + k : "w" })); box.appendChild(L[k]); }
     for (var x = 0; x < W; x += step) d += " Q" + (x + step / 2) + " 22 " + (x + step) + " 2";
-    svg("path", { d: d, fill: "none", stroke: "#27406F", "stroke-width": 2 }, s);
+    svg("path", { d: d, fill: "none", stroke: "#27406F", "stroke-width": 2 }, L[0]);
     var cols = ["#FF6B6B", "#FFD166", "#5BD1A5", "#6BB7FF", "#FF9F45"], n = 0;
     for (x = 0; x < W; x += step) [0.2, 0.5, 0.8].forEach(function (u) {
-      var y = 2 + 40 * u * (1 - u), g = svg("g", { "class": "b" }, s), cx = x + step * u, c = cols[n++ % cols.length];
+      var y = 2 + 40 * u * (1 - u), g = L[1 + n % 3], cx = x + step * u, c = cols[n++ % cols.length];
       svg("circle", { cx: cx, cy: y + 9, r: 8.5, fill: c, opacity: 0.22 }, g);
-      svg("rect", { x: cx - 2, y: y - 1, width: 4, height: 5, rx: 1, fill: "#1B2E55" }, g);
+      svg("rect", { x: cx - 2, y: y - 1, width: 4, height: 5, rx: 1, fill: "#1B2E55" }, L[0]);
       svg("ellipse", { cx: cx, cy: y + 9, rx: 4, ry: 5.6, fill: c }, g);
     });
-    box.appendChild(s); header.appendChild(box);
+    header.appendChild(box);
   }
 
   /* Ana sayfa: karlı köy, oyun karakterleri ve dokununca patlayan havai fişek */
@@ -86,8 +88,8 @@
   }
   function size() {
     var r = hero.getBoundingClientRect(); if (!r.width) return;
-    dpr = Math.min(1.5, window.devicePixelRatio || 1); w = r.width; h = r.height; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    flakes = []; var k = Math.min(110, Math.round(w / 11));
+    dpr = TG.lite ? 1 : Math.min(1.5, window.devicePixelRatio || 1); w = r.width; h = r.height; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    flakes = []; var k = Math.min(TG.lite ? 50 : 110, Math.round(w / 11));
     for (var i = 0; i < k; i++) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 2.1, v: 14 + Math.random() * 28, p: Math.random() * 6 });
     paint();
     var want = w < 720 ? 4 : NC, gap = Math.max(150, (w + 260) / want); runners = [];
@@ -127,24 +129,26 @@
     c.fill();
   }
   function frame(t) {
-    raf = 0; if (!on || document.hidden) return;
+    raf = 0; if (!on || document.hidden || TG.off) return;
+    if (TG.lite && t - last < 30) { raf = requestAnimationFrame(frame); return; }
     var dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
-    if (t > next && sparks.length < 380) { next = t + 700 + Math.random() * 1200; rockets.push({ x: w * (0.06 + Math.random() * 0.88), y: base, vy: -h * 1.1 - 60, ty: h * (0.08 + Math.random() * 0.3) }); }
+    if (t > next && sparks.length < (TG.lite ? 120 : 380)) { next = t + (TG.calm ? 3200 : TG.lite ? 1500 : 700) + Math.random() * 1200; rockets.push({ x: w * (0.06 + Math.random() * 0.88), y: base, vy: -h * 1.1 - 60, ty: h * (0.08 + Math.random() * 0.3) }); }
     draw(dt, t); raf = requestAnimationFrame(frame);
   }
-  function wake() { if (!raf && on && !document.hidden && !reduce) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function wake() { if (!raf && on && !document.hidden && !TG.off) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   hero.addEventListener("pointerdown", function (e) {
-    if (reduce || (e.target.closest && e.target.closest("a,button")) || sparks.length > 900) return;
+    if (TG.off || (e.target.closest && e.target.closest("a,button")) || sparks.length > 900) return;
     var r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     for (var i = 0; i < runners.length; i++) if (Math.abs(runners[i].x - x) < 46 && y > base - 80) { runners[i].vj = -340; runners[i].j = -0.1; return; }
     rockets.push({ x: x, y: base, vy: -h * 1.5 - 60, ty: Math.min(y, h * 0.6), big: true });
   });
-  img.onload = function () { if (reduce) draw(0.45, 0); };
+  img.onload = function () { if (TG.off) draw(0.45, 0); };
   img.src = "/assets/img/ny-kosu.webp?v=1";
   size();
-  if (reduce) { [[0.16, 0.3], [0.5, 0.18], [0.84, 0.32]].forEach(function (p) { burst(w * p[0], h * p[1]); }); draw(0.45, 0); }
+  if (TG.off) { [[0.16, 0.3], [0.5, 0.18], [0.84, 0.32]].forEach(function (p) { burst(w * p[0], h * p[1]); }); draw(0.45, 0); }
   else { burst(w * 0.16, h * 0.26); burst(w * 0.7, h * 0.18); wake(); }
-  var lw = w; window.addEventListener("resize", function () { if (Math.abs(hero.clientWidth - lw) > 2) { lw = hero.clientWidth; size(); if (reduce) draw(0.45, 0); } });
+  var lw = w; window.addEventListener("resize", function () { if (Math.abs(hero.clientWidth - lw) > 2) { lw = hero.clientWidth; size(); if (TG.off) draw(0.45, 0); } });
+  window.addEventListener("tg:motion", wake); window.addEventListener("tg:lite", size);
   document.addEventListener("visibilitychange", wake);
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { on = e[0].isIntersecting; wake(); }).observe(hero);
 })();

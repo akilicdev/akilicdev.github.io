@@ -1,6 +1,6 @@
 // Tırmanış fiziği: gövde, eller, ayaklar, denge, güç, ip, tehlikeler
-import {TAU,clamp,lerp,ss,hyp,dist,UPM} from './base.js';
-import {HT,edges,wxAt} from './mountains.js';
+import {TAU,clamp,lerp,ss,hyp,dist,UPM} from './base.js?v=2';
+import {HT,edges,wxAt} from './mountains.js?v=2';
 export const ARM=66,LEG=72,G=1500,SH=17,STAND=123;
 export let L=null;export const setLevel=l=>{L=l};
 export let W=null;export const setW=w=>{W=w};

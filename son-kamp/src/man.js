@@ -1,8 +1,8 @@
 // 3B dağcı: iskelet, ters kinematik, duruşlar, sallanan ekipman, atkı ve ip
 import * as THREE from '../lib/three.module.min.js';
-import {clamp,lerp,ss,wx,wy,UPM} from './base.js';
-import {surf,holdZ} from './rock.js';
-import {A,shoulder} from './sim.js';
+import {clamp,lerp,ss,wx,wy,UPM} from './base.js?v=2';
+import {surf,holdZ} from './rock.js?v=2';
+import {A,shoulder} from './sim.js?v=2';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Qn=()=>new THREE.Quaternion();
 export async function loadBin(u){const q=atob((await(await fetch(u)).json()).b64),B=new Uint8Array(q.length);for(let i=0;i<q.length;i++)B[i]=q.charCodeAt(i);const b=B.buffer,n=new Uint32Array(b,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const N=h.n,g=new THREE.BufferGeometry();const at=(A_,c,norm)=>{const s=A_.BYTES_PER_ELEMENT*c*N,a=new A_(b.slice(o,o+s));o+=s;return new THREE.BufferAttribute(a,c,norm)};
  const p=at(Int16Array,4,true).array,P=new Float32Array(N*3);for(let i=0;i<N;i++)for(let k=0;k<3;k++)P[i*3+k]=p[i*4+k]/32767*h.scale;g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',at(Int8Array,4,true));const c=at(Uint8Array,4,false);g.setAttribute('aCol',new THREE.BufferAttribute(new Float32Array(c.array),4));g.setAttribute('skinIndex',at(Uint8Array,4,false));g.setAttribute('skinWeight',at(Uint8Array,4,true));{const s=g.attributes.skinWeight.array,f=new Float32Array(N*4);for(let i=0;i<N;i++){const t=s[i*4]+s[i*4+1]+s[i*4+2]+s[i*4+3]||1;for(let k=0;k<4;k++)f[i*4+k]=s[i*4+k]/t}g.setAttribute('skinWeight',new THREE.BufferAttribute(f,4))}g.setIndex(new THREE.BufferAttribute(new Uint32Array(b.slice(o,o+h.i*4)),1));h.geo=g;return h}

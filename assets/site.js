@@ -1,4 +1,31 @@
 /* Tugrion — site behaviour. No inline scripts, no innerHTML: all text is set with textContent. */
+/* Hareket ve hız: ziyaretçi durdurabilir; sayfa yavaş akıyorsa ağır süsler kendiliğinden hafifler. */
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  function get(st, k) { try { return window[st].getItem(k); } catch (e) { return null; } }
+  function put(st, k, v) { try { window[st].setItem(k, v); } catch (e) { /* kapalı olabilir */ } }
+  var TG = window.TG = {
+    calm: !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+    off: get("localStorage", "tugrion_motion") === "0",
+    lite: get("sessionStorage", "tugrion_lite") === "1",
+    setOff: function (v) { TG.off = !!v; put("localStorage", "tugrion_motion", v ? "0" : "1"); root.classList.toggle("tg-off", TG.off); window.dispatchEvent(new Event("tg:motion")); }
+  };
+  root.classList.toggle("tg-off", TG.off); root.classList.toggle("tg-lite", TG.lite);
+  function probe() {
+    if (TG.lite || document.hidden) return;
+    var d = [], last = 0;
+    requestAnimationFrame(function f(t) {
+      if (document.hidden) return;
+      if (last) d.push(t - last); last = t;
+      if (d.length < 45) { requestAnimationFrame(f); return; }
+      d.sort(function (a, b) { return a - b; });
+      if (d[22] > 24) { TG.lite = true; root.classList.add("tg-lite"); put("sessionStorage", "tugrion_lite", "1"); window.dispatchEvent(new Event("tg:lite")); }
+    });
+  }
+  window.addEventListener("load", function () { setTimeout(probe, 900); });
+})();
+
 (function () {
   "use strict";
 
@@ -205,11 +232,11 @@
     var hero = document.querySelector("[data-ny]");
     if (!((m === 11 && day >= 20) || (m === 0 && day <= 15))) return;
     var css = document.createElement("link");
-    css.rel = "stylesheet"; css.href = "/assets/yilbasi.css?v=2";
+    css.rel = "stylesheet"; css.href = "/assets/yilbasi.css?v=3";
     css.onload = function () {
       if (hero) hero.hidden = false;
       var js = document.createElement("script");
-      js.src = "/assets/yilbasi.js?v=2";
+      js.src = "/assets/yilbasi.js?v=3";
       document.head.appendChild(js);
     };
     document.head.appendChild(css);

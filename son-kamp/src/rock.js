@@ -1,7 +1,7 @@
 // 3B kaya: duvar yüzeyi, parça parça ağ üretimi, tek tek yontulmuş tutamaklar
 import * as THREE from '../lib/three.module.min.js';
-import {fb,cell1,cell2,clamp,ss,lerp,rng,UPM,wx,wy} from './base.js';
-import {edges,HT} from './mountains.js';
+import {fb,cell1,cell2,clamp,ss,lerp,rng,UPM,wx,wy} from './base.js?v=2';
+import {edges,HT} from './mountains.js?v=2';
 const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 let L=null,off=0,topYm=0;
 export function useLevel(l){L=l;off=l.seed*3.7;topYm=l.H/UPM}
