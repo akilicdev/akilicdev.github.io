@@ -1,0 +1,5 @@
+Son Kamp - kullanilan serbest kaynaklar
+Dagci govdesi: MakeHuman temel modeli, CC0 (kiyafet ve ekipman bu oyun icin modellendi)
+3B motor: three.js, MIT (lib/three-LICENSE.txt)
+Yazi tipleri: Barlow Condensed, Cormorant Garamond, Caveat, SIL Open Font License
+Kaya, buz, arazi, agac, esya, ses ve muzik bu oyun icin uretildi.
